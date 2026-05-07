@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#07070f"/>
+<title>IADE Prep — Concours</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=DM+Sans:wght@300;400;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#07070f;--bg2:#0d0d1c;--bg3:#12122a;--border:#1e1e3a;--border2:#2a2a4e;--text:#e8e8f4;--text2:#9090b0;--text3:#505070;--red:#c8102e;--blue:#2255cc;--green:#1a7a4a;--green2:#5fd99a;--gold:#c8a840;--purple:#6a4fa0;--anat:#c8102e;--pharm:#2255cc;--anest:#8b3a1a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif}
+#app{max-width:720px;margin:0 auto;padding:0 16px 80px}
+.header{padding:32px 0 24px;border-bottom:1px solid var(--border);margin-bottom:28px}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start}
+.header-label{font-size:10px;color:var(--text3);letter-spacing:3px;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+.header h1{font-size:28px;letter-spacing:-0.5px}
+.header-score{text-align:right}
+.header-score .big{font-family:'DM Mono',monospace;font-size:26px;font-weight:500;color:var(--red)}
+.header-score .sub{font-size:11px;color:var(--text3);margin-top:2px}
+.nav{display:flex;gap:4px;margin-bottom:28px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:4px}
+.nav-btn{flex:1;padding:9px 8px;background:none;border:none;border-radius:8px;color:var(--text3);cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;transition:all .2s;text-align:center}
+.nav-btn.active{background:var(--bg3);color:var(--text);border:1px solid var(--border2)}
+.nav-btn .ni{display:block;font-size:16px;margin-bottom:2px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:11px 22px;border:none;border-radius:9px;font-weight:700;font-family:inherit;font-size:14px;cursor:pointer;transition:all .15s}
+.btn-primary{background:var(--red);color:#fff}.btn-primary:hover{background:#e01535;transform:translateY(-1px)}
+.btn-primary:disabled{background:var(--bg3);color:var(--text3);cursor:default;transform:none}
+.btn-outline{background:none;border:1px solid var(--border2);color:var(--text2)}.btn-outline:hover{border-color:var(--text2);color:var(--text)}
+.btn-sm{padding:7px 14px;font-size:12px}
+.badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:4px;border:1px solid}
+.bar-wrap{background:var(--bg3);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.screen{display:none}.screen.active{display:block}
+.mat-card{background:var(--bg2);border-radius:14px;padding:18px 20px;margin-bottom:10px;border:1px solid transparent;transition:all .2s}
+.mat-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.mat-card-label{display:flex;align-items:center;gap:10px}
+.mat-card-label .icon{font-size:22px}
+.mat-card-label h3{font-size:16px;font-weight:700}
+.mat-card-pct{font-family:'DM Mono',monospace;font-size:15px;font-weight:500}
+.mat-card-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
+.mode-btn{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 8px;cursor:pointer;text-align:left;transition:all .15s;font-family:inherit}
+.mode-btn .mi{font-size:16px;display:block;margin-bottom:4px}
+.mode-btn .ml{font-size:12px;font-weight:600;color:var(--text2);display:block}
+.mode-btn .mc{font-size:10px;color:var(--text3);margin-top:2px;display:block}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.quiz-progress{display:flex;gap:3px;margin-bottom:20px}
+.qpd{flex:1;height:4px;border-radius:2px;background:var(--bg3)}
+.question-card{background:var(--bg2);border-radius:16px;padding:28px 24px;border:1px solid var(--border);min-height:300px}
+.question-text{font-family:'Playfair Display',serif;font-size:19px;line-height:1.65;color:var(--text);margin-bottom:24px;font-weight:400;font-style:italic}
+.options{display:flex;flex-direction:column;gap:9px}
+.option-btn{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:13px 16px;text-align:left;cursor:pointer;font-size:14px;color:var(--text2);transition:all .12s;font-family:inherit;line-height:1.4;width:100%}
+.option-btn:hover:not(:disabled){border-color:var(--border2);color:var(--text)}
+.option-btn.selected{border-color:var(--red);color:var(--text);background:#c8102e15}
+.option-btn.correct{border-color:var(--green2);color:var(--green2);background:#5fd99a12}
+.option-btn.wrong{border-color:#ff7070;color:#ff7070;background:#ff707012}
+.option-btn:disabled{cursor:default}
+.correction{margin-top:20px;border-radius:12px;padding:18px}
+.cbg{background:#0a1e0e;border:1px solid #1a4a24}
+.wbg{background:#1a0808;border:1px solid #4a1010}
+.corr-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.corr-text{font-size:14px;line-height:1.75;color:var(--text2)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center}
+.stat-val{font-family:'DM Mono',monospace;font-size:26px;font-weight:500;margin-bottom:4px}
+.stat-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.heatmap{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px}
+.hd{width:14px;height:14px;border-radius:3px;background:var(--bg3)}
+.hd.d1{background:#c8102e40}.hd.d2{background:#c8102e80}.hd.d3{background:var(--red)}
+.back-btn{background:none;border:1px solid var(--border);border-radius:7px;color:var(--text3);cursor:pointer;padding:5px 12px;font-size:12px;font-family:inherit;margin-bottom:20px}
+.back-btn:hover{color:var(--text);border-color:var(--border2)}
+.fade-in{animation:fi .25s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){.mat-card-modes{grid-template-columns:1fr 1fr}.question-text{font-size:17px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="header-label">Concours IADE</div>
+        <h1 id="htitle">Préparation</h1>
+      </div>
+      <div class="header-score" id="hscore" style="display:none">
+        <div class="big" id="gpct">—</div>
+        <div class="sub" id="gcnt">0 questions</div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showScreen('home')" id="nav-home"><span class="ni">🏠</span>Accueil</button>
+    <button class="nav-btn" onclick="showScreen('stats')" id="nav-stats"><span class="ni">📊</span>Stats</button>
+  </nav>
+  <div class="screen active" id="screen-home"><div id="home-content"></div></div>
+  <div class="screen" id="screen-quiz">
+    <button class="back-btn" onclick="backHome()">← Accueil</button>
+    <div class="quiz-meta"><div id="qbadge"></div><div style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace" id="qcounter"></div></div>
+    <div class="quiz-progress" id="qprogress"></div>
+    <div class="question-card fade-in" id="qcard"></div>
+    <div style="margin-top:16px;display:flex;gap:10px" id="qactions"></div>
+  </div>
+  <div class="screen" id="screen-stats">
+    <h2 style="margin-bottom:20px;font-size:22px">Tableau de bord</h2>
+    <div id="stats-content"></div>
+  </div>
+</div>
+<script>
+const QUESTIONS = [
+// ═══════════════════════════════════════════════════════════════
+// BANQUE DE QUESTIONS — Style Müller/Chevillotte, Concours IADE
+// Elsevier Masson — Nouvelle édition actualisée
+// ═══════════════════════════════════════════════════════════════
+
+// ── CARDIOVASCULAIRE (25 Q) ─────────────────────────────────────
+
+{id:"cv01",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Facile",
+q:"La valeur normale du débit cardiaque au repos chez un adulte de 70 kg est :",
+opts:["A. 2 à 3 litres par minute","B. 4 à 6 litres par minute","C. 8 à 10 litres par minute","D. 1 à 2 litres par minute"],correct:1,
+expl:"Le débit cardiaque normal au repos est de 4 à 6 litres par minute, pour un index cardiaque de 2,5 à 3,5 litres par minute par mètre carré de surface corporelle. Il est le produit de la fréquence cardiaque (60 à 80 battements par minute) par le volume d'éjection systolique (60 à 80 millilitres). En anesthésie, toute diminution du débit cardiaque en dessous de 2,5 litres par minute par mètre carré constitue un bas débit cardiaque cliniquement significatif."},
+
+{id:"cv02",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Intermédiaire",
+q:"Lors d'une rachianesthésie, l'hypotension artérielle survient principalement par :",
+opts:["A. Dépression myocardique directe par l'anesthésique local","B. Bloc sympathique entraînant une vasodilatation veineuse et artérielle avec diminution du retour veineux","C. Stimulation parasympathique par le liquide céphalorachidien","D. Inhibition des barorécepteurs aortiques"],correct:1,
+expl:"La rachianesthésie bloque les fibres sympathiques préganglionnaires (fibres B myélinisées, les plus sensibles aux anesthésiques locaux). Ce bloc sympathique entraîne une vasodilatation veineuse (diminution du retour veineux et donc de la précharge) et artérielle (diminution des résistances vasculaires systémiques). C'est le mécanisme principal de l'hypotension, non une toxicité cardiaque directe. Le traitement associe remplissage vasculaire et vasopresseurs (éphédrine ou phényléphrine)."},
+
+{id:"cv03",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Expert",
+q:"Le volume d'éjection systolique dépend de trois facteurs. Lequel des items suivants n'en fait PAS partie ?",
+opts:["A. La précharge (volume télédiastolique)","B. La postcharge (résistances vasculaires systémiques)","C. La fréquence cardiaque","D. La contractilité myocardique"],correct:2,
+expl:"Le volume d'éjection systolique dépend de trois déterminants : la précharge (selon la loi de Starling), la postcharge (résistances à l'éjection) et la contractilité. La fréquence cardiaque n'est PAS un déterminant du volume d'éjection systolique, mais du débit cardiaque (Débit = Fréquence × Volume d'éjection). Une tachycardie peut même diminuer le volume d'éjection en réduisant le temps de remplissage diastolique. C'est un piège classique du concours IADE."},
+
+{id:"cv04",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Intermédiaire",
+q:"La pression artérielle moyenne cible recommandée en peropératoire pour assurer la perfusion des organes est :",
+opts:["A. Supérieure à 50 mmHg","B. Supérieure à 65 mmHg","C. Supérieure à 90 mmHg","D. Entre 40 et 50 mmHg"],correct:1,
+expl:"La pression artérielle moyenne cible en peropératoire est supérieure à 65 mmHg, seuil en dessous duquel le risque de défaillance d'organe augmente significativement. Chez le patient hypertendu chronique, ce seuil peut être porté à 80 mmHg. C'est la valeur de référence retenue dans les recommandations de la Société française d'anesthésie et de réanimation."},
+
+{id:"cv05",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Expert",
+q:"En cas d'hypotension peropératoire avec bradycardie associée, le vasopresseur de premier choix est :",
+opts:["A. La phényléphrine (agoniste alpha-1 pur)","B. La noradrénaline","C. L'éphédrine (effet alpha et bêta, avec effet chronotrope positif)","D. La vasopressine"],correct:2,
+expl:"Lorsque l'hypotension s'accompagne d'une bradycardie, l'éphédrine est préférée car elle combine un effet vasoconstricteur (alpha) et un effet inotrope et chronotrope positif (bêta). La phényléphrine (agoniste alpha-1 pur) augmenterait encore la bradycardie par réflexe barorécepteur. Ce schéma hypotension et bradycardie est typique du bloc sympathique rachidien ou de la sédation profonde, et l'éphédrine répond aux deux composantes simultanément."},
+
+{id:"cv06",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Facile",
+q:"Le signe clinique le plus précoce d'une hypovolémie modérée (perte de 15 à 30% de la volémie) est :",
+opts:["A. La chute de la pression artérielle systolique","B. La tachycardie","C. L'oligurie inférieure à 0,3 millilitre par kilo par heure","D. Les troubles de la conscience"],correct:1,
+expl:"La tachycardie est le premier signe clinique d'hypovolémie, apparaissant dès une perte de 15% de la volémie (classe II de la classification ATLS). La pression artérielle systolique reste longtemps maintenue par vasoconstriction compensatrice. L'oligurie et les troubles de conscience apparaissent plus tardivement. En anesthésie, une tachycardie inexpliquée doit toujours faire évoquer un saignement occulte."},
+
+{id:"cv07",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Intermédiaire",
+q:"La phase 0 du potentiel d'action cardiaque de la cellule ventriculaire correspond à :",
+opts:["A. Une entrée rapide de sodium (dépolarisation rapide)","B. Une sortie de potassium (repolarisation)","C. Une entrée de calcium (plateau)","D. Un retour au potentiel de repos"],correct:0,
+expl:"La phase 0 du potentiel d'action cardiaque correspond à la dépolarisation rapide par ouverture des canaux sodiques voltage-dépendants, avec entrée massive de sodium dans la cellule. C'est sur cette phase qu'agissent les antiarythmiques de classe I (lidocaïne, flécaïne) en bloquant ces canaux. Les anesthésiques locaux (bupivacaïne) partagent ce mécanisme, ce qui explique leur cardiotoxicité potentielle en cas d'injection intraveineuse accidentelle."},
+
+{id:"cv08",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Expert",
+q:"La loi de Laplace appliquée au ventricule gauche indique que la tension pariétale est :",
+opts:["A. Proportionnelle à la pression et au rayon, et inversement proportionnelle à l'épaisseur de la paroi","B. Proportionnelle uniquement à la pression","C. Inversement proportionnelle au volume télédiastolique","D. Indépendante de la géométrie ventriculaire"],correct:0,
+expl:"La loi de Laplace : Tension pariétale = (Pression × Rayon) ÷ (2 × Épaisseur de paroi). Cette loi explique pourquoi le ventricule hypertrophié (paroi épaisse) consomme moins d'énergie pour une même pression générée. Elle explique aussi pourquoi le ventricule dilaté (rayon augmenté) consomme plus d'énergie, et pourquoi la réduction de postcharge par les vasodilatateurs diminue le travail cardiaque dans l'insuffisance cardiaque."},
+
+{id:"cv09",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Facile",
+q:"La concentration normale de potassium plasmatique est de :",
+opts:["A. 1,5 à 2,5 millimoles par litre","B. 3,5 à 5 millimoles par litre","C. 6 à 8 millimoles par litre","D. 135 à 145 millimoles par litre"],correct:1,
+expl:"La kaliémie normale est de 3,5 à 5 millimoles par litre (à ne pas confondre avec la natrémie : 135 à 145 mmol/L). Une hypokaliémie inférieure à 3 mmol/L avant une anesthésie doit être corrigée en raison du risque de troubles du rythme ventriculaire, de potentialisation des curares et de sensibilisation aux digitaliques. La correction ne doit pas dépasser 1 gramme de chlorure de potassium par heure en intraveineux."},
+
+{id:"cv10",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Intermédiaire",
+q:"La résistance vasculaire systémique normale est comprise entre :",
+opts:["A. 200 et 400 dynes·s/cm⁵","B. 800 et 1200 dynes·s/cm⁵","C. 1500 et 2000 dynes·s/cm⁵","D. 50 et 150 dynes·s/cm⁵"],correct:1,
+expl:"La résistance vasculaire systémique normale est de 800 à 1200 dynes·secondes/cm⁵. Elle est calculée par : (Pression artérielle moyenne − Pression veineuse centrale) ÷ Débit cardiaque × 80. Une résistance inférieure à 800 définit un état vasoplégique (choc septique, anaphylaxie). Supérieure à 1500 : vasoconstriction excessive (choc cardiogénique, hypovolémique compensé)."},
+
+{id:"cv11",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Intermédiaire",
+q:"L'efficacité volémique des cristalloïdes isotoniques (sérum physiologique, Ringer Lactate) est d'environ :",
+opts:["A. 100%","B. 20 à 25% du volume perfusé","C. 50% du volume perfusé","D. 80% du volume perfusé"],correct:1,
+expl:"Les cristalloïdes isotoniques se distribuent rapidement dans tout le secteur extracellulaire. Seuls 20 à 25% du volume perfusé restent dans le secteur vasculaire après 30 minutes, le reste passant dans l'interstitium. Ainsi, pour corriger une hypovolémie de 1 litre, il faut perfuser environ 4 à 5 litres de cristalloïdes. C'est pourquoi les colloïdes ont une efficacité volémique supérieure (70 à 100%), mais comportent leurs propres risques."},
+
+{id:"cv12",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Facile",
+q:"L'onde P de l'électrocardiogramme correspond à :",
+opts:["A. La dépolarisation ventriculaire","B. La repolarisation auriculaire","C. La dépolarisation auriculaire","D. La repolarisation ventriculaire"],correct:2,
+expl:"L'onde P correspond à la dépolarisation auriculaire, propagée depuis le nœud sino-auriculaire vers le nœud auriculo-ventriculaire. Sa durée normale est inférieure à 0,10 seconde et son amplitude inférieure à 2,5 mm en dérivation D2. L'absence d'onde P visible avec rythme irrégulier évoque une fibrillation auriculaire. En anesthésie, une onde P d'amplitude et de morphologie normales confirme que le rythme est sinusal."},
+
+{id:"cv13",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Intermédiaire",
+q:"Le seuil transfusionnel recommandé chez un patient sans antécédent cardiovasculaire en peropératoire est un taux d'hémoglobine inférieur à :",
+opts:["A. 10 grammes par décilitre","B. 7 grammes par décilitre","C. 8 grammes par décilitre","D. 6 grammes par décilitre"],correct:1,
+expl:"Selon les recommandations de la Société française d'anesthésie et de réanimation, le seuil transfusionnel chez un patient sans antécédent cardiovasculaire est de 7 grammes par décilitre. Il est relevé à 8 à 9 g/dL chez le patient coronarien ou insuffisant cardiaque, et à 10 g/dL chez le patient en insuffisance coronarienne aiguë. La décision transfusionnelle doit rester individualisée selon la tolérance clinique et non le seul chiffre d'hémoglobine."},
+
+{id:"cv14",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Facile",
+q:"La durée normale de l'espace QTc (QT corrigé selon Bazett) est :",
+opts:["A. Inférieure à 250 ms","B. Inférieure à 440 ms chez l'homme, 460 ms chez la femme","C. Entre 600 et 700 ms","D. Inférieure à 120 ms"],correct:1,
+expl:"L'espace QTc normal est inférieur à 440 ms chez l'homme et 460 ms chez la femme. Un QTc allongé (supérieur à 500 ms) expose au risque de torsade de pointes et de fibrillation ventriculaire. En anesthésie, plusieurs agents allongent le QT : halogénés, dropéridol, ondansétron, certains antibiotiques. La formule de Bazett : QTc = QT mesuré ÷ racine carrée de l'intervalle RR en secondes."},
+
+{id:"cv15",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Expert",
+q:"L'acide tranexamique (Exacyl) agit en :",
+opts:["A. Stimulant la synthèse de facteurs de coagulation par le foie","B. Inhibant la fibrinolyse par compétition avec le plasminogène sur les sites de liaison à la fibrine","C. Activant directement la thrombine","D. Bloquant les récepteurs plaquettaires à la glycoprotéine IIb/IIIa"],correct:1,
+expl:"L'acide tranexamique est un inhibiteur de la fibrinolyse. Il se lie aux sites de liaison du plasminogène à la fibrine, empêchant l'activation du plasminogène en plasmine et donc la lyse du caillot. Dose habituelle en peropératoire : 1 gramme en bolus intraveineux. Son efficacité est démontrée en traumatologie (étude CRASH-2), en obstétrique et en chirurgie orthopédique. Il doit être administré dans les 3 premières heures suivant le saignement."},
+
+{id:"cv16",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Intermédiaire",
+q:"La stimulation laryngoscopique et l'intubation trachéale entraînent une réponse sympathique caractérisée par :",
+opts:["A. Une bradycardie et une hypotension","B. Une tachycardie et une hypertension artérielle par libération de catécholamines","C. Une vasodilatation périphérique uniquement","D. Aucune modification hémodynamique si l'anesthésie est suffisante"],correct:1,
+expl:"La laryngoscopie et l'intubation trachéale sont des stimulations nociceptives intenses qui déclenchent une réponse sympathique avec libération de catécholamines, entraînant tachycardie et hypertension artérielle pouvant atteindre 40 à 50% des valeurs de base. Cette réponse est particulièrement dangereuse chez le coronarien. Elle est atténuée par une induction suffisamment profonde, l'utilisation d'opioïdes (fentanyl, rémifentanil) et parfois de lidocaïne ou de bêta-bloquants en prétraitement."},
+
+{id:"cv17",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Expert",
+q:"La vasoconstriction pulmonaire hypoxique (réflexe de Von Euler-Liljestrand) est :",
+opts:["A. Un réflexe vasodilatateur pulmonaire en réponse à l'hypoxie alvéolaire","B. Un mécanisme d'autorégulation qui redirige le flux sanguin pulmonaire des zones hypoventilées vers les zones bien ventilées, améliorant le rapport ventilation/perfusion","C. Un réflexe vasoconstricteur systémique en réponse à l'hypoxie","D. Un mécanisme inhibé par la ventilation spontanée"],correct:1,
+expl:"La vasoconstriction pulmonaire hypoxique est un mécanisme local adaptatif : en réponse à une hypoxie alvéolaire (pression alvéolaire en oxygène inférieure à 70 mmHg), les artérioles pulmonaires se contractent dans cette zone, réduisant le shunt et redirigeant le sang vers les alvéoles mieux ventilées. Ce mécanisme est inhibé par les anesthésiques halogénés, la trinitrine et la dobutamine, ce qui explique l'aggravation possible de l'hypoxémie peropératoire par ces agents."},
+
+{id:"cv18",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Intermédiaire",
+q:"La pression télédiastolique du ventricule gauche normale est :",
+opts:["A. 0 à 2 mmHg","B. 5 à 12 mmHg","C. 15 à 25 mmHg","D. 25 à 35 mmHg"],correct:1,
+expl:"La pression télédiastolique du ventricule gauche normale est de 5 à 12 mmHg. Elle reflète la précharge du ventricule gauche et est approximée par la pression artérielle pulmonaire d'occlusion (mesurée par cathéter de Swan-Ganz). Une pression supérieure à 18 mmHg indique une surcharge volumique ou une dysfonction diastolique, et correspond au seuil d'apparition de l'œdème pulmonaire cardiogénique."},
+
+{id:"cv19",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Facile",
+q:"La saturation veineuse en oxygène normale (SvO2) est :",
+opts:["A. 95 à 100%","B. 70 à 80%","C. 50 à 60%","D. 85 à 90%"],correct:1,
+expl:"La saturation veineuse mixte en oxygène (mesurée dans l'artère pulmonaire) est normalement de 70 à 80%. Elle reflète l'équilibre entre apports et consommation en oxygène des tissus. Une valeur inférieure à 65% indique que les tissus prélèvent davantage d'oxygène (bas débit cardiaque, anémie, hypoxémie ou augmentation de la consommation en oxygène). La saturation veineuse centrale (veine cave supérieure via cathéter veineux central) est légèrement plus élevée et utilisée en pratique clinique courante."},
+
+{id:"cv20",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Expert",
+q:"Le défibrillateur automatique implantable doit être reprogrammé avant une chirurgie avec bistouri électrique car :",
+opts:["A. Le bistouri électrique peut endommager définitivement le boîtier","B. Les interférences électromagnétiques du bistouri peuvent être interprétées comme une fibrillation ventriculaire, déclenchant un choc inapproprié","C. Le courant traverse le fil de stimulation et brûle le myocarde","D. Le champ électrique modifie la programmation des seuils de stimulation"],correct:1,
+expl:"Le courant du bistouri électrique génère des interférences électromagnétiques pouvant être interprétées par le défibrillateur automatique implantable comme une fibrillation ventriculaire, déclenchant un choc électrique inapproprié. La prise en charge préopératoire inclut : contacter le cardiologue référent, programmer le dispositif en mode asynchrone ou désactiver les thérapies, avoir un défibrillateur externe disponible, et reprogrammer le dispositif en salle de réveil."},
+
+{id:"cv21",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Intermédiaire",
+q:"La pression différentielle (pression pulsée) normale est :",
+opts:["A. Égale à la pression artérielle moyenne","B. D'environ 40 mmHg (différence entre systolique et diastolique)","C. Inférieure à 20 mmHg","D. Supérieure à 80 mmHg"],correct:1,
+expl:"La pression différentielle = Pression systolique − Pression diastolique. Pour une pression artérielle de 120/80 mmHg : pression pulsée = 40 mmHg. Une pression pulsée effondrée (inférieure à 25 mmHg) signe un bas débit cardiaque. Une pression pulsée élevée (supérieure à 60 mmHg) traduit une rigidité aortique ou une insuffisance aortique. C'est un paramètre simple mais informatif sur le volume d'éjection systolique."},
+
+{id:"cv22",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Expert",
+q:"La troponine cardiaque (marqueur de nécrose myocardique) s'élève :",
+opts:["A. Immédiatement dès le début de l'ischémie","B. Entre 3 et 6 heures après le début de la nécrose, avec un pic à 12-24 heures","C. Uniquement après 48 heures","D. Elle ne s'élève pas dans l'infarctus sans sus-décalage du segment ST"],correct:1,
+expl:"La troponine cardiaque s'élève entre 3 et 6 heures après le début de l'ischémie, atteint son pic à 12-24 heures et reste élevée pendant 7 à 14 jours. Les troponines ultrasensibles détectent des élévations dès 1 à 2 heures. En peropératoire, une élévation de troponine avec cinétique ascendante ou descendante associée à des signes d'ischémie définit l'infarctus périopératoire, complication grave engageant le pronostic vital."},
+
+{id:"cv23",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Facile",
+q:"Le signe de Kussmaul est :",
+opts:["A. Une diminution de la pression artérielle à l'inspiration","B. Une augmentation paradoxale de la pression veineuse jugulaire à l'inspiration, signe de tamponnade ou péricardite constrictive","C. Une tachycardie réflexe lors du passage en position debout","D. Un pouls capillaire visible au niveau des ongles"],correct:1,
+expl:"Le signe de Kussmaul est une augmentation paradoxale de la pression veineuse jugulaire lors de l'inspiration (normalement elle diminue). Ce signe traduit l'incapacité du cœur droit à recevoir le surcroît de retour veineux inspiratoire, comme dans la tamponnade péricardique, la péricardite constrictive ou l'insuffisance cardiaque droite sévère. À distinguer du pouls paradoxal (chute de la pression artérielle systolique supérieure à 10 mmHg à l'inspiration), également présent dans la tamponnade."},
+
+{id:"cv24",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Expert",
+q:"Le réflexe de Bainbridge est :",
+opts:["A. Une bradycardie réflexe déclenchée par l'hypertension artérielle","B. Une tachycardie réflexe provoquée par l'augmentation du retour veineux et de la pression dans l'oreillette droite","C. Une vasoconstriction pulmonaire hypoxique","D. Une bradycardie déclenchée par la distension ventriculaire gauche"],correct:1,
+expl:"Le réflexe de Bainbridge est une tachycardie réflexe déclenchée par la stimulation de mécanorécepteurs dans l'oreillette droite et les veines caves lors de l'augmentation du retour veineux. Ce réflexe s'oppose au ralentissement barorécepteur lors d'un remplissage vasculaire rapide, et explique en partie la tachycardie qui peut accompagner ce dernier, même en l'absence d'hypovolémie."},
+
+{id:"cv25",mat:"anatomie",theme:"Cardiovasculaire",niveau:"Intermédiaire",
+q:"Le monoxyde d'azote (NO) endothélial est principalement stimulé par :",
+opts:["A. L'angiotensine II","B. Les forces de cisaillement exercées par le flux sanguin sur l'endothélium","C. La thromboxane A2","D. L'endothéline-1"],correct:1,
+expl:"Le monoxyde d'azote est synthétisé par l'oxyde nitrique synthétase endothéliale, principalement stimulée par les forces mécaniques de cisaillement du flux sanguin sur l'endothélium vasculaire, ainsi que par l'acétylcholine et la bradykinine. Il provoque la relaxation du muscle lisse vasculaire via la guanylate cyclase. Le nitroprussiate et la trinitrine (dérivés nitrés) libèrent du monoxyde d'azote de façon exogène et sont utilisés comme vasodilatateurs en anesthésie."},
+
+// ── RESPIRATOIRE (20 Q) ─────────────────────────────────────────
+
+{id:"rs01",mat:"anatomie",theme:"Respiratoire",niveau:"Facile",
+q:"La préoxygénation avant induction anesthésique (3 minutes à fraction inspirée en oxygène de 100%) vise à :",
+opts:["A. Prévenir le bronchospasme à l'intubation","B. Remplacer l'azote alvéolaire par de l'oxygène, constituant une réserve qui prolonge le temps d'apnée tolérable sans désaturation","C. Augmenter la pression artérielle avant l'induction","D. Tester la réponse des voies aériennes aux agents anesthésiques"],correct:1,
+expl:"La préoxygénation remplace l'azote des alvéoles (79% du gaz alvéolaire en air ambiant) par de l'oxygène pur. Après 3 minutes à fraction inspirée en oxygène de 100%, la capacité résiduelle fonctionnelle contient quasi exclusivement de l'oxygène (environ 2 litres), permettant une apnée de 6 à 8 minutes sans désaturation chez un adulte sain. Cette réserve est réduite chez l'obèse, la femme enceinte, l'enfant et l'insuffisant respiratoire."},
+
+{id:"rs02",mat:"anatomie",theme:"Respiratoire",niveau:"Intermédiaire",
+q:"Le gradient alvéolo-artériel en oxygène normal chez un adulte sain de moins de 50 ans est :",
+opts:["A. Nul (0 mmHg)","B. De 5 à 15 mmHg","C. De 30 à 40 mmHg","D. De 50 à 60 mmHg"],correct:1,
+expl:"Le gradient alvéolo-artériel en oxygène normal est de 5 à 15 mmHg chez le jeune adulte sain, et augmente avec l'âge (formule approximative : gradient normal inférieur ou égal à l'âge divisé par 4). Ce gradient existe physiologiquement en raison des inégalités de rapport ventilation/perfusion et du shunt anatomique. Un gradient supérieur à 20 mmHg chez le sujet jeune traduit une anomalie de l'échange gazeux (shunt, trouble de diffusion)."},
+
+{id:"rs03",mat:"anatomie",theme:"Respiratoire",niveau:"Intermédiaire",
+q:"La ventilation en pression positive intermittente sous anesthésie générale, comparée à la ventilation spontanée, entraîne :",
+opts:["A. Une distribution plus homogène de la ventilation","B. Une redistribution de la ventilation vers les zones non déclives, créant des inégalités ventilation/perfusion car la perfusion reste déclive","C. Une augmentation du débit cardiaque","D. Une diminution de la pression artérielle pulmonaire"],correct:1,
+expl:"En ventilation spontanée, le diaphragme ventile préférentiellement les zones déclives (bases) qui sont aussi les mieux perfusées, optimisant le rapport ventilation/perfusion. En ventilation contrôlée (pression positive), la ventilation est redistribuée vers les zones non déclives (moins perfusées), créant des inégalités ventilation/perfusion et un effet espace mort relatif. Ces effets expliquent en partie l'hypoxémie peropératoire fréquemment observée."},
+
+{id:"rs04",mat:"anatomie",theme:"Respiratoire",niveau:"Expert",
+q:"Le volume résiduel ne peut pas être mesuré par spirométrie simple car :",
+opts:["A. Il est trop faible pour être détecté","B. Il ne peut pas être expiré et ne peut donc pas être mesuré par les capteurs de débit spirométriques","C. Il varie trop d'un cycle à l'autre","D. Il dépend uniquement de la compliance thoracique"],correct:1,
+expl:"Le volume résiduel est le volume d'air restant dans les poumons après une expiration maximale forcée (environ 1200 mL). Par définition, ce volume ne peut pas être expiré, donc aucun spiromètre (qui mesure les volumes déplacés) ne peut le quantifier. Sa mesure nécessite des techniques de dilution gazeuse (hélium) ou de pléthysmographie corporelle. Pour cette même raison, la capacité résiduelle fonctionnelle et la capacité pulmonaire totale ne sont pas mesurables en spirométrie simple."},
+
+{id:"rs05",mat:"anatomie",theme:"Respiratoire",niveau:"Intermédiaire",
+q:"L'index de Tobin (Rapid Shallow Breathing Index) prédit le succès du sevrage ventilatoire. Le succès est prédit par un index inférieur à :",
+opts:["A. 50 respirations par minute par litre","B. 105 respirations par minute par litre","C. 150 respirations par minute par litre","D. 200 respirations par minute par litre"],correct:1,
+expl:"L'index de Tobin = Fréquence respiratoire ÷ Volume courant (en litres). Un index inférieur à 105 respirations par minute par litre prédit le succès du sevrage. Un patient qui respire rapidement et superficiellement (fréquence élevée, volume courant bas) aura un index élevé, prédisant l'échec du sevrage. C'est l'indicateur de sevrage ventilatoire le plus validé en réanimation, utilisé avant toute épreuve de ventilation spontanée."},
+
+{id:"rs06",mat:"anatomie",theme:"Respiratoire",niveau:"Facile",
+q:"Le réflexe de Hering-Breuer est :",
+opts:["A. Une augmentation de la fréquence respiratoire en réponse à l'hypoxémie","B. Un réflexe d'inhibition inspiratoire déclenché par la distension pulmonaire via les mécanorécepteurs à l'étirement","C. Une vasoconstriction pulmonaire en réponse à l'hypercapnie","D. Une augmentation du volume courant en réponse à l'acidose"],correct:1,
+expl:"Le réflexe de Hering-Breuer est un mécanisme de protection contre la surdistension pulmonaire. Des mécanorécepteurs à l'étirement dans le muscle lisse bronchique sont activés lors de l'insufflation pulmonaire, et envoient des signaux via le nerf vague vers le centre respiratoire bulbaire, inhibant l'inspiration et déclenchant l'expiration. Ce réflexe contribue à réguler la fréquence et l'amplitude respiratoire et est plus actif chez le nourrisson."},
+
+{id:"rs07",mat:"anatomie",theme:"Respiratoire",niveau:"Expert",
+q:"La toxicité pulmonaire de l'oxygène apparaît lors d'une exposition à une fraction inspirée supérieure à 0,6 pendant plus de :",
+opts:["A. 1 heure","B. 24 à 48 heures","C. 1 semaine","D. Elle n'existe pas aux fractions inspirées inférieures à 1"],correct:1,
+expl:"La toxicité pulmonaire de l'oxygène (formation de radicaux libres oxygénés endommageant l'épithélium alvéolaire) survient pour une fraction inspirée en oxygène supérieure à 0,6 maintenue pendant plus de 24 à 48 heures. Elle se manifeste par une trachéobronchite, puis une réduction de la capacité de diffusion, pouvant évoluer vers un syndrome de détresse respiratoire aiguë. En réanimation, l'objectif est de diminuer la fraction inspirée en dessous de 0,6 dès que la saturation le permet."},
+
+{id:"rs08",mat:"anatomie",theme:"Respiratoire",niveau:"Intermédiaire",
+q:"Le syndrome de détresse respiratoire aiguë (critères de Berlin 2012) est défini par un rapport PaO2/FiO2 :",
+opts:["A. Inférieur à 100 mmHg uniquement","B. Inférieur à 300 mmHg avec pression positive en fin d'expiration supérieure ou égale à 5 cmH2O et opacités bilatérales non expliquées par l'insuffisance cardiaque","C. Inférieur à 400 mmHg sous oxygène","D. Inférieur à 200 mmHg exclusivement"],correct:1,
+expl:"La définition de Berlin (2012) du syndrome de détresse respiratoire aiguë comprend : début dans les 7 jours, opacités bilatérales non expliquées par un épanchement ou une atélectasie, insuffisance respiratoire non expliquée par l'insuffisance cardiaque, et rapport PaO2/FiO2 inférieur à 300 avec pression positive en fin d'expiration supérieure ou égale à 5 cmH2O. Sévérité : léger (200-300), modéré (100-200), sévère (inférieur à 100). Le rapport doit obligatoirement être calculé sous pression positive en fin d'expiration."},
+
+{id:"rs09",mat:"anatomie",theme:"Respiratoire",niveau:"Expert",
+q:"Lors d'une anesthésie générale chez l'obèse en décubitus dorsal, la spirale respiratoire descendante est principalement liée à :",
+opts:["A. Une augmentation de la capacité résiduelle fonctionnelle","B. Une réduction majeure de la capacité résiduelle fonctionnelle sous le volume de fermeture, entraînant atélectasies, shunt et hypoxémie","C. Une augmentation de l'espace mort anatomique","D. Une stimulation excessive du centre respiratoire par l'hypercapnie"],correct:1,
+expl:"Chez l'obèse, la capacité résiduelle fonctionnelle est déjà réduite en position debout éveillé. En décubitus dorsal sous anesthésie générale, elle chute encore en dessous du volume de fermeture (volume auquel les petites voies aériennes se collabent), entraînant des atélectasies rapides et un shunt intrapulmonaire important. La préoxygénation en position proclive (tête relevée de 20 à 30°) et l'application de pression positive en fin d'expiration dès l'induction sont indispensables chez l'obèse."},
+
+{id:"rs10",mat:"anatomie",theme:"Respiratoire",niveau:"Intermédiaire",
+q:"La valeur du volume expiratoire maximal seconde normal chez un homme de 30 ans, 70 kg et 1,75 m est d'environ :",
+opts:["A. 1 litre","B. 3,5 à 4 litres","C. 6 à 7 litres","D. 0,5 litre"],correct:1,
+expl:"Le volume expiratoire maximal seconde normal dépend de l'âge, du sexe et de la taille. Pour un homme de 30 ans, 70 kg et 1,75 m, il est d'environ 3,5 à 4 litres. Il diminue avec l'âge (d'environ 25 mL par an après 25 ans). En chirurgie thoracique, un volume expiratoire maximal seconde postopératoire prédit inférieur à 0,8 litre indique un risque très élevé de dépendance ventilatoire et constitue une contre-indication relative à la résection pulmonaire."},
+
+{id:"rs11",mat:"anatomie",theme:"Respiratoire",niveau:"Facile",
+q:"Le dispositif supraglottique de référence en cas d'intubation difficile imprévue est :",
+opts:["A. La canule de Guedel","B. Le masque laryngé de 2ème génération (ProSeal, Supreme, i-gel) permettant la ventilation et le drainage gastrique","C. La canule nasopharyngée","D. La ventilation au masque facial simple à haute fréquence"],correct:1,
+expl:"Le masque laryngé est le dispositif supraglottique de référence dans les algorithmes d'intubation difficile (recommandations de la Société française d'anesthésie et de réanimation). En cas d'impossibilité d'intubation et de ventilation au masque, le masque laryngé de 2ème génération permet la ventilation et le drainage gastrique. Certains modèles permettent également l'intubation à travers eux via un fibroscope. C'est le pivot de la stratégie en situation de ne peut pas intuber, ne peut pas oxygéner."},
+
+{id:"rs12",mat:"anatomie",theme:"Respiratoire",niveau:"Expert",
+q:"Un stridor inspiratoire à l'extubation doit faire évoquer en première intention :",
+opts:["A. Un bronchospasme","B. Un laryngospasme ou un œdème sous-glottique avec obstruction des voies aériennes supérieures","C. Une pneumonie d'inhalation","D. Un pneumothorax"],correct:1,
+expl:"Un stridor (bruit aigu inspiratoire) à l'extubation traduit une obstruction partielle des voies aériennes supérieures : laryngospasme (contraction réflexe des cordes vocales, traitement par subluxation mandibulaire, pression positive, succinylcholine si réfractaire) ou œdème sous-glottique post-intubation (traitement par corticoïdes et adrénaline nébulisée). Le bronchospasme est un bruit expiratoire. Un stridor complet avec apnée est une urgence absolue nécessitant une réintubation immédiate ou une cricothyroïdotomie."},
+
+{id:"rs13",mat:"anatomie",theme:"Respiratoire",niveau:"Intermédiaire",
+q:"La trachée se divise en deux bronches souches au niveau de la carène, en regard de :",
+opts:["A. La 1ère vertèbre thoracique (T1)","B. La 4ème ou 5ème vertèbre thoracique (T4-T5), angle sternal de Louis","C. La 8ème vertèbre thoracique (T8)","D. La 1ère vertèbre lombaire (L1)"],correct:1,
+expl:"La carène (bifurcation trachéobronchique) se situe au niveau de T4-T5, en regard de l'angle sternal de Louis (jonction manubrio-sternale), qui correspond à la 2ème côte. Ce repère anatomique est important en anesthésie pour positionner correctement la sonde d'intubation (son extrémité doit se trouver à environ 2 cm au-dessus de la carène) et comprendre les risques d'intubation sélective (bronche droite plus verticale et plus courte chez l'adulte)."},
+
+{id:"rs14",mat:"anatomie",theme:"Respiratoire",niveau:"Expert",
+q:"Le rapport I:E (inspiration/expiration) normal en ventilation contrôlée est de :",
+opts:["A. 2:1 (expiration deux fois plus courte que l'inspiration)","B. 1:2 (expiration deux fois plus longue que l'inspiration)","C. 1:1 (inspiration et expiration égales)","D. 1:4 (expiration quatre fois plus longue)"],correct:1,
+expl:"Le rapport inspiration/expiration normal en ventilation contrôlée est de 1:2, l'expiration étant deux fois plus longue que l'inspiration, afin de permettre une expiration passive complète et éviter le piégeage gazeux. Dans l'asthme et la bronchopneumopathie chronique obstructive, le rapport peut être porté à 1:3 ou 1:4 pour prolonger l'expiration. Un rapport inversé (2:1) peut être utilisé dans le syndrome de détresse respiratoire aiguë pour améliorer l'oxygénation, mais au prix d'un piégeage gazeux."},
+
+{id:"rs15",mat:"anatomie",theme:"Respiratoire",niveau:"Intermédiaire",
+q:"La pneumonie acquise sous ventilation mécanique est définie par une pneumonie survenant après plus de :",
+opts:["A. 6 heures de ventilation mécanique","B. 48 heures de ventilation mécanique","C. 7 jours de ventilation mécanique","D. 1 mois de ventilation mécanique"],correct:1,
+expl:"La pneumonie acquise sous ventilation mécanique est définie par une pneumonie survenant après plus de 48 heures de ventilation mécanique invasive. C'est la première cause d'infection nosocomiale en réanimation, avec une mortalité attribuable de 10 à 15%. Le principal mécanisme est la micro-inhalation de sécrétions oropharyngées autour du ballonnet de la sonde d'intubation. Prévention : position demi-assise à 30 à 45°, soins de bouche à la chlorhexidine, maintien de la pression du ballonnet entre 25 et 30 cmH2O."},
+
+{id:"rs16",mat:"anatomie",theme:"Respiratoire",niveau:"Facile",
+q:"La respiration de Cheyne-Stokes est caractérisée par :",
+opts:["A. Une respiration rapide et superficielle régulière","B. Des cycles respiratoires avec augmentation progressive puis diminution progressive de l'amplitude, entrecoupés de pauses apnéiques","C. Une respiration lente et profonde régulière","D. Des pauses respiratoires de plus de 20 secondes sans cycle progressif"],correct:1,
+expl:"La respiration de Cheyne-Stokes est un trouble du rythme respiratoire avec des cycles d'amplitude croissante puis décroissante entrecoupés de pauses apnéiques. Elle traduit une instabilité du contrôle respiratoire central, observée dans l'insuffisance cardiaque (avec allongement du temps de circulation), les accidents vasculaires cérébraux et les encéphalopathies. En anesthésie, elle peut signaler une sédation résiduelle profonde ou une défaillance cérébrale."},
+
+{id:"rs17",mat:"anatomie",theme:"Respiratoire",niveau:"Expert",
+q:"Le rapport PaO2/FiO2 d'une oxygénation normale est supérieur à :",
+opts:["A. 100 mmHg","B. 200 mmHg","C. 300 mmHg","D. 400 mmHg"],correct:3,
+expl:"Le rapport PaO2/FiO2 normal est supérieur à 400 mmHg (exemple : pression artérielle en oxygène de 90 mmHg sous fraction inspirée de 0,21 = 90/0,21 = 429 mmHg). La classification du syndrome de détresse respiratoire aiguë selon Berlin : léger (200-300), modéré (100-200), sévère (inférieur à 100). Un rapport inférieur à 300 définit une insuffisance respiratoire hypoxémique significative. Ce rapport est indépendant de la fraction inspirée en oxygène, permettant de comparer des patients sous différentes concentrations."},
+
+{id:"rs18",mat:"anatomie",theme:"Respiratoire",niveau:"Intermédiaire",
+q:"La capacité de transfert du monoxyde de carbone (DLCO) est diminuée dans :",
+opts:["A. La polyglobulie","B. L'emphysème pulmonaire, la fibrose pulmonaire et l'anémie","C. L'hémorragie alvéolaire","D. L'asthme en dehors des crises"],correct:1,
+expl:"La capacité de diffusion du monoxyde de carbone mesure le transfert gazeux à travers la membrane alvéolo-capillaire. Elle est diminuée dans les pathologies qui réduisent la surface ou épaississent la membrane d'échange : emphysème (destruction alvéolaire), fibrose pulmonaire (épaississement membranaire), anémie (réduction du volume de sang capillaire). Elle est au contraire augmentée dans la polyglobulie et les hémorragies alvéolaires. Sa valeur préopératoire prédit le risque de complications en chirurgie thoracique."},
+
+{id:"rs19",mat:"anatomie",theme:"Respiratoire",niveau:"Facile",
+q:"La saturation pulsée en oxygène (SpO2) est mesurée par l'oxymétrie de pouls. Cette méthode est faussée par :",
+opts:["A. La tachycardie sinusale","B. La carboxyhémoglobine (intoxication au monoxyde de carbone) qui est lue comme de l'oxyhémoglobine","C. L'hyperventilation","D. La normothermie"],correct:1,
+expl:"L'oxymétrie de pouls mesure l'absorption de la lumière rouge (660 nm) et infrarouge (940 nm). La carboxyhémoglobine (intoxication au monoxyde de carbone) absorbe la lumière rouge comme l'oxyhémoglobine, ce qui conduit le saturomètre à surestimer la saturation en oxygène (affichage proche de 100% alors que le patient est en hypoxie tissulaire sévère). Autres causes de faux résultats : méthémoglobinémie, vernis à ongles foncé, vasoconstriction périphérique sévère, mouvements importants."},
+
+{id:"rs20",mat:"anatomie",theme:"Respiratoire",niveau:"Expert",
+q:"L'oxygénation par membrane extracorporelle veino-veineuse est indiquée dans :",
+opts:["A. Tous les cas d'insuffisance respiratoire aiguë","B. Le syndrome de détresse respiratoire aiguë sévère réfractaire (PaO2/FiO2 inférieur à 80 mmHg) malgré une ventilation optimale","C. Le choc cardiogénique exclusivement","D. L'insuffisance rénale aiguë"],correct:1,
+expl:"L'oxygénation par membrane extracorporelle veino-veineuse est indiquée dans le syndrome de détresse respiratoire aiguë sévère réfractaire (rapport PaO2/FiO2 inférieur à 80 mmHg malgré une ventilation protectrice optimale, acidose hypercapnique réfractaire). Elle permet de prendre en charge totalement les échanges gazeux pulmonaires et de pratiquer une ventilation ultra-protectrice. Elle n'a pas d'effet cardiovasculaire direct, contrairement à l'oxygénation par membrane extracorporelle veino-artérielle utilisée dans le choc cardiogénique."},
+
+// ── PHARMACOLOGIE (25 Q) ────────────────────────────────────────
+
+{id:"ph_mc01",mat:"pharmacologie",theme:"Agents intraveineux",niveau:"Intermédiaire",
+q:"La concentration cible au site effet du propofol pour la perte de conscience lors d'une anesthésie totale intraveineuse est d'environ :",
+opts:["A. 0,5 microgramme par millilitre","B. 3 à 6 microgrammes par millilitre","C. 10 à 15 microgrammes par millilitre","D. 0,1 microgramme par millilitre"],correct:1,
+expl:"La concentration au site effet (cerveau) du propofol nécessaire pour la perte de conscience est de 3 à 6 microgrammes par millilitre selon les patients et la prémédication. Pour l'entretien avec un opioïde, la concentration cible est généralement de 2 à 4 microgrammes par millilitre. Les systèmes d'anesthésie intraveineuse à objectif de concentration permettent de cibler et maintenir ces concentrations, calculées par des modèles pharmacocinétiques (modèle de Schnider pour le propofol)."},
+
+{id:"ph_mc02",mat:"pharmacologie",theme:"Morphiniques",niveau:"Expert",
+q:"La demi-vie contextuelle du rémifentanil après 4 heures de perfusion est :",
+opts:["A. Supérieure à 2 heures, nécessitant une réduction progressive des doses","B. D'environ 3 à 4 minutes, identique quelle que soit la durée de perfusion","C. De 30 minutes","D. D'environ 1 heure"],correct:1,
+expl:"La demi-vie contextuelle du rémifentanil est d'environ 3 à 4 minutes et reste constante quelle que soit la durée de perfusion, car il est métabolisé par des estérases ubiquitaires non saturables. Conséquence clinique majeure : l'analgésie disparaît très rapidement à l'arrêt de la perfusion, nécessitant une analgésie relais (morphine, paracétamol, anti-inflammatoires non stéroïdiens) administrée avant la fin de l'intervention."},
+
+{id:"ph_mc03",mat:"pharmacologie",theme:"Curares",niveau:"Intermédiaire",
+q:"La dose de rocuronium pour une induction à séquence rapide permettant l'intubation en 60 secondes est de :",
+opts:["A. 0,3 mg/kg","B. 0,6 mg/kg","C. 1,2 mg/kg","D. 2,5 mg/kg"],correct:2,
+expl:"Pour une induction à séquence rapide, la dose de rocuronium est de 1,2 mg/kg (3 fois la dose efficace à 95%), permettant des conditions d'intubation comparables à la succinylcholine en 60 à 90 secondes. Cette dose est entièrement antagonisable par le sugammadex à 16 mg/kg en 3 minutes même en l'absence de récupération spontanée. C'est l'argument principal pour utiliser le rocuronium comme alternative à la succinylcholine lors d'une intubation à séquence rapide."},
+
+{id:"ph_mc04",mat:"pharmacologie",theme:"Halogénés",niveau:"Intermédiaire",
+q:"La concentration alvéolaire minimale du sévoflurane à 60 ans est d'environ :",
+opts:["A. 2,6% (identique à 20 ans)","B. 1,7% (diminution d'environ 6% par décennie après 40 ans)","C. 3,5% (augmentation avec l'âge)","D. 0,8% (diminution de moitié)"],correct:1,
+expl:"La concentration alvéolaire minimale de tous les halogénés diminue avec l'âge d'environ 6% par décennie après 40 ans. Pour le sévoflurane : 2,6% à 20 ans, 2,1% à 40 ans, 1,7% à 60 ans, 1,4% à 80 ans. Cette réduction nécessite d'adapter les concentrations chez le sujet âgé pour éviter le surdosage (hypotension, dépression myocardique). La concentration alvéolaire minimale est également réduite par les opioïdes (jusqu'à 50%), le protoxyde d'azote et l'hypothermie."},
+
+{id:"ph_mc05",mat:"pharmacologie",theme:"Agents intraveineux",niveau:"Expert",
+q:"La kétamine à doses sous-anesthésiques (0,1 à 0,5 mg/kg) utilisée en analgésie préventive agit principalement en :",
+opts:["A. Bloquant les récepteurs opioïdes mu","B. Bloquant les récepteurs N-méthyl-D-aspartate de la corne dorsale médullaire, prévenant la sensibilisation centrale","C. Inhibant la recapture de sérotonine et noradrénaline","D. Potentialisant les récepteurs GABA-A"],correct:1,
+expl:"La kétamine à doses sous-anesthésiques bloque les récepteurs N-méthyl-D-aspartate de la corne dorsale de la moelle épinière, prévenant la sensibilisation centrale (phénomène de wind-up) induite par les influx nociceptifs répétés peropératoires. Cela réduit l'hyperalgésie postopératoire et diminue la consommation d'opioïdes de 30 à 40%. Particulièrement indiquée en chirurgie douloureuse (thoracique, rachidienne, grandes arthroplasties) et chez les patients tolérants aux opioïdes."},
+
+{id:"ph_mc06",mat:"pharmacologie",theme:"Vasopresseurs",niveau:"Intermédiaire",
+q:"La dose vasopressive de la dopamine (effets alpha-1 prédominants) correspond à une perfusion de :",
+opts:["A. 0,5 à 2 microgrammes par kilo par minute","B. 5 à 10 microgrammes par kilo par minute","C. Supérieure à 10 microgrammes par kilo par minute","D. 20 à 30 microgrammes par kilo par minute"],correct:2,
+expl:"La dopamine a des effets dose-dépendants : à faibles doses (0,5 à 2 microgrammes/kg/min) elle stimule les récepteurs dopaminergiques D1 (vasodilatation splanchnique et rénale) ; à doses moyennes (2 à 10 microgrammes/kg/min) elle stimule principalement les récepteurs bêta-1 (effet inotrope) ; à doses élevées (supérieure à 10 microgrammes/kg/min) elle stimule les récepteurs alpha-1 avec effet vasoconstricteur prépondérant. La notion de dose rénale protectrice est aujourd'hui abandonnée."},
+
+{id:"ph_mc07",mat:"pharmacologie",theme:"Agents intraveineux",niveau:"Expert",
+q:"Le délai d'action du thiopental lors d'une induction intraveineuse est de :",
+opts:["A. 5 à 10 minutes","B. 30 à 60 secondes (1 à 2 temps de circulation bras-cerveau)","C. 2 à 3 minutes","D. 10 à 15 secondes"],correct:1,
+expl:"Le thiopental (barbiturique très liposoluble) atteint le cerveau en 1 à 2 temps de circulation bras-cerveau, soit 30 à 60 secondes après l'injection intraveineuse. La durée d'action après dose unique est courte (5 à 10 minutes) car il se redistribue rapidement vers les tissus peu vascularisés (muscles, graisses), même si son élimination hépatique est lente. C'est cette redistribution et non le métabolisme qui explique le réveil après dose unique."},
+
+{id:"ph_mc08",mat:"pharmacologie",theme:"Curares",niveau:"Facile",
+q:"Le rapport Train-of-four minimum requis avant l'extubation est :",
+opts:["A. Supérieur à 0,6","B. Supérieur à 0,7","C. Supérieur à 0,9","D. Supérieur à 0,5"],correct:2,
+expl:"Le rapport Train-of-four doit être supérieur à 0,9 (90%) avant l'extubation pour garantir l'absence de curarisation résiduelle cliniquement significative. En dessous de 0,9, les muscles des voies aériennes supérieures sont encore partiellement paralysés, exposant au risque d'obstruction des voies aériennes et d'inhalation. La curamétrie quantitative (accélérométrie) est le seul moyen fiable de vérifier ce rapport. Cette valeur de 0,9 est retenue dans toutes les recommandations internationales."},
+
+{id:"ph_mc09",mat:"pharmacologie",theme:"Morphiniques",niveau:"Intermédiaire",
+q:"La durée d'action de la morphine intraveineuse (bolus unique de 0,1 mg/kg) est d'environ :",
+opts:["A. 15 à 30 minutes","B. 3 à 4 heures","C. 8 à 12 heures","D. 24 heures"],correct:1,
+expl:"La morphine intraveineuse a une durée d'action de 3 à 4 heures après dose unique. Sa faible liposolubilité explique un délai d'action de 5 à 10 minutes. La morphine est métabolisée par glucuroconjugaison hépatique en morphine-6-glucuronide (actif et analgésique) et morphine-3-glucuronide (inactif). En cas d'insuffisance rénale, l'accumulation de morphine-6-glucuronide expose à un risque de sédation et dépression respiratoire prolongées : adaptation de posologie indispensable."},
+
+{id:"ph_mc10",mat:"pharmacologie",theme:"Halogénés",niveau:"Expert",
+q:"Le coefficient de partage sang/gaz du protoxyde d'azote (0,47) est inférieur à celui du sévoflurane (0,65). Cela signifie que :",
+opts:["A. Le protoxyde d'azote est plus soluble dans le sang que le sévoflurane","B. Le protoxyde d'azote est moins soluble dans le sang, ce qui lui confère un équilibre et un réveil plus rapides","C. Le protoxyde d'azote a une puissance anesthésique supérieure au sévoflurane","D. Le protoxyde d'azote traverse moins bien la barrière hémato-encéphalique"],correct:1,
+expl:"Un coefficient de partage sang/gaz faible signifie que le gaz est peu soluble dans le sang : il reste principalement en phase gazeuse alvéolaire, l'équilibre alvéoles/sang est atteint rapidement, et la pression partielle alvéolaire (qui pilote la pression au site effet cérébral) monte vite. Plus le coefficient est bas, plus l'induction et le réveil sont rapides. Ordre croissant des coefficients : desflurane (0,42) < protoxyde d'azote (0,47) < sévoflurane (0,65) < isoflurane (1,4)."},
+
+{id:"ph_mc11",mat:"pharmacologie",theme:"Agents intraveineux",niveau:"Intermédiaire",
+q:"La dexmédétomidine (agoniste alpha-2 central) se distingue des autres agents de sédation par :",
+opts:["A. Une dépression respiratoire importante","B. Une sédation sans dépression respiratoire significative permettant un patient éveillable et coopérant","C. Un effet analgésique nul","D. Une tachycardie systématique"],correct:1,
+expl:"La dexmédétomidine est un agoniste sélectif des récepteurs alpha-2 adrénergiques centraux (locus coeruleus). Sa particularité est une sédation de qualité (patient éveillable, coopérant, orienté) sans dépression respiratoire significative. Elle possède des propriétés analgésiques, anxiolytiques et anti-agitation. Effets cardiovasculaires : bradycardie et hypotension artérielle modérées. Utilisée en sédation en réanimation et en anesthésie locorégionale comme adjuvant."},
+
+{id:"ph_mc12",mat:"pharmacologie",theme:"Curares",niveau:"Intermédiaire",
+q:"L'atracurium et le cisatracurium ont comme avantage métabolique :",
+opts:["A. Une élimination exclusivement hépatique","B. Une dégradation spontanée par élimination de Hofmann indépendante des fonctions hépatique et rénale","C. Une élimination exclusivement rénale","D. Un métabolisme par les pseudo-cholinestérases plasmatiques"],correct:1,
+expl:"L'atracurium et le cisatracurium sont dégradés par deux voies indépendantes du foie et du rein : l'élimination de Hofmann (dégradation chimique spontanée à pH et température physiologiques) et l'hydrolyse par des estérases plasmatiques non spécifiques. Ils sont donc les curares de choix chez l'insuffisant hépatique, l'insuffisant rénal et en cas de défaillance multi-organe."},
+
+{id:"ph_mc13",mat:"pharmacologie",theme:"Morphiniques",niveau:"Intermédiaire",
+q:"L'analgésie multimodale postopératoire associe plusieurs classes de médicaments pour :",
+opts:["A. Utiliser des doses maximales de chaque médicament","B. Réduire la consommation d'opioïdes et leurs effets indésirables en agissant sur des cibles complémentaires","C. Éviter complètement l'utilisation des opioïdes","D. Administrer un seul médicament par voie intraveineuse"],correct:1,
+expl:"L'analgésie multimodale associe des médicaments de classes différentes agissant sur des cibles complémentaires : paracétamol, anti-inflammatoires non stéroïdiens, néfopam (Acupan), kétamine à faibles doses (analgésie sous-anesthésique), anesthésie locorégionale, et opioïdes en dernier recours. Cette stratégie réduit la consommation d'opioïdes de 20 à 40% (épargne morphinique) et diminue leurs effets indésirables (nausées, constipation, dépression respiratoire, sédation)."},
+
+{id:"ph_mc14",mat:"pharmacologie",theme:"Agents intraveineux",niveau:"Expert",
+q:"Le syndrome de perfusion du propofol est une complication grave survenant principalement lors de :",
+opts:["A. L'utilisation en bolus unique pour l'induction","B. Des perfusions prolongées (supérieures à 48 heures) à doses élevées (supérieures à 5 mg/kg/heure) en réanimation","C. L'association avec les benzodiazépines","D. L'administration chez l'enfant à n'importe quelle dose"],correct:1,
+expl:"Le syndrome de perfusion du propofol est une complication rare mais potentiellement fatale survenant lors de perfusions prolongées (supérieures à 48 heures) à doses élevées (supérieures à 5 mg/kg/heure), principalement en réanimation. Il se manifeste par : acidose métabolique lactique, défaillance cardiaque, rhabdomyolyse (destruction musculaire), insuffisance rénale. Prévention : limiter la dose et la durée de perfusion, surveiller les créatine phosphokinases et les triglycérides."},
+
+{id:"ph_mc15",mat:"pharmacologie",theme:"Halogénés",niveau:"Intermédiaire",
+q:"L'hyperthermie maligne déclenchée par les halogénés et la succinylcholine est traitée en urgence par :",
+opts:["A. La corticothérapie à forte dose","B. Le dantrolène (2,5 mg/kg en bolus, à répéter jusqu'à 10 mg/kg au total)","C. Le propofol pour neutraliser l'halogéné","D. La lidocaïne intraveineuse"],correct:1,
+expl:"L'hyperthermie maligne est une urgence vitale liée à une mutation du récepteur à la ryanodine (RYR1), déclenchant une libération massive de calcium intracellulaire. Traitement d'urgence : arrêt immédiat de l'halogéné et de la succinylcholine, dantrolène (2,5 mg/kg en bolus intraveineux, à répéter jusqu'à disparition des symptômes, maximum 10 mg/kg au total), refroidissement actif, correction de l'acidose, surveillance des complications (rhabdomyolyse, insuffisance rénale, coagulation intravasculaire disséminée). Mortalité sans traitement supérieure à 70%."},
+
+{id:"ph_mc16",mat:"pharmacologie",theme:"Morphiniques",niveau:"Facile",
+q:"L'antidote de surdosage en opioïdes est :",
+opts:["A. Le flumazénil (Anexate)","B. La naloxone (Narcan)","C. La physostigmine","D. La néostigmine"],correct:1,
+expl:"La naloxone (Narcan) est l'antagoniste pur des récepteurs opioïdes (mu, kappa et delta). Elle lève rapidement la dépression respiratoire induite par les opioïdes en 1 à 2 minutes. Sa demi-vie est courte (30 à 90 minutes), plus courte que celle de nombreux opioïdes, nécessitant une surveillance prolongée et parfois des injections répétées ou une perfusion continue. Attention : elle peut précipiter un syndrome de sevrage aigu chez les patients dépendants aux opioïdes."},
+
+{id:"ph_mc17",mat:"pharmacologie",theme:"Curares",niveau:"Expert",
+q:"Le sugammadex (Bridion) antagonise les curares aminostéroïdes par :",
+opts:["A. Inhibition de l'acétylcholinestérase","B. Encapsulation du curare dans sa structure cyclodextrine, réduisant sa disponibilité pour les récepteurs","C. Compétition directe avec le curare pour les récepteurs nicotiniques","D. Stimulation des récepteurs bêta-2 adrénergiques"],correct:1,
+expl:"Le sugammadex est une gamma-cyclodextrine modifiée qui encapsule spécifiquement les molécules de rocuronium et vécuronium dans sa cavité hydrophobe, formant un complexe inactif. Cela réduit la concentration libre du curare dans le plasma, créant un gradient de diffusion qui ramène le curare des récepteurs vers le plasma. Avantage majeur : décurarisation immédiate même en bloc profond, sans les effets muscariniques de la néostigmine. Dose : 4 mg/kg en bloc modéré, 16 mg/kg en bloc profond."},
+
+{id:"ph_mc18",mat:"pharmacologie",theme:"Vasopresseurs",niveau:"Intermédiaire",
+q:"Le vasopresseur recommandé en première intention lors d'une rachianesthésie pour césarienne est :",
+opts:["A. L'éphédrine, car elle préserve le débit cardiaque","B. La phényléphrine en perfusion continue ou en bolus, car elle préserve mieux le débit sanguin utéro-placentaire et le pH fœtal","C. La noradrénaline à doses élevées","D. La dopamine à doses moyennes"],correct:1,
+expl:"Les données récentes ont montré que la phényléphrine (agoniste alpha-1 pur) préserve mieux le débit sanguin utéro-placentaire et maintient un pH ombilical plus élevé que l'éphédrine lors des rachianesthésies pour césarienne. En effet, l'éphédrine traverse le placenta et stimule le métabolisme fœtal, abaissant le pH. La phényléphrine est désormais recommandée en première intention en obstétrique, soit en bolus (50 à 100 microgrammes) soit en perfusion préventive (25 à 50 microgrammes par minute)."},
+
+{id:"ph_mc19",mat:"pharmacologie",theme:"Agents intraveineux",niveau:"Intermédiaire",
+q:"L'étomidate est préféré pour l'induction du patient en état de choc car :",
+opts:["A. Il augmente significativement la fréquence cardiaque","B. Il a un effet minimal sur la pression artérielle et le débit cardiaque","C. Il stimule la production de cortisol","D. Il est le seul agent sans effets respiratoires"],correct:1,
+expl:"L'étomidate a un profil hémodynamique très stable, avec peu d'effet sur la pression artérielle, la fréquence cardiaque et le débit cardiaque. C'est l'agent de choix pour l'induction des patients en état de choc ou présentant une cardiopathie sévère. Inconvénient majeur : il inhibe la 11-bêta-hydroxylase surrénalienne, entraînant une insuffisance corticosurrénalienne transitoire. Son utilisation est donc limitée à une seule injection (pas de perfusion continue ni d'entretien)."},
+
+{id:"ph_mc20",mat:"pharmacologie",theme:"Halogénés",niveau:"Facile",
+q:"Le sévoflurane est l'halogéné préféré pour l'induction par inhalation chez l'enfant car :",
+opts:["A. Son odeur piquante stimule la coopération","B. Il a une odeur neutre et non irritante, un faible coefficient de partage sang/gaz permettant une induction rapide, et peu d'incidence de laryngospasme","C. Il a la concentration alvéolaire minimale la plus faible de tous les halogénés","D. Il est le seul halogéné approuvé en pédiatrie"],correct:1,
+expl:"Le sévoflurane est l'halogéné de référence en pédiatrie pour l'induction par inhalation : odeur neutre et non irritante (contrairement à l'isoflurane et au desflurane), faible coefficient de partage sang/gaz (0,65 : induction rapide), faible incidence de laryngospasme et de bronchoconstriction. L'induction se fait avec des concentrations de 6 à 8% en inspiré. La concentration alvéolaire minimale chez l'enfant est plus élevée que chez l'adulte."},
+
+{id:"ph_mc21",mat:"pharmacologie",theme:"Agents intraveineux",niveau:"Expert",
+q:"La kétamine est contre-indiquée (ou utilisée avec grande précaution) en cas d'hypertension intracrânienne car :",
+opts:["A. Elle diminue le débit sanguin cérébral","B. Elle augmente le débit sanguin cérébral et donc la pression intracrânienne","C. Elle bloque les récepteurs GABA-A cérébraux","D. Elle n'a aucun effet sur la pression intracrânienne"],correct:1,
+expl:"La kétamine augmente le débit sanguin cérébral (par vasodilatation cérébrale) et donc le volume sanguin intracrânien et la pression intracrânienne. Elle est contre-indiquée ou utilisée avec grande précaution en cas d'hypertension intracrânienne, de traumatisme crânien non contrôlé et de glaucome. En revanche, sous ventilation contrôlée avec normocapnie maintenue, l'effet hypertenseur intracrânien est atténué, permettant parfois son utilisation dans des situations d'urgence."},
+
+{id:"ph_mc22",mat:"pharmacologie",theme:"Curares",niveau:"Intermédiaire",
+q:"Les contre-indications absolues de la succinylcholine incluent :",
+opts:["A. L'obésité morbide","B. L'hyperkaliémie, les brûlures étendues (après le 3ème jour), les paraplégies chroniques et les myopathies","C. L'insuffisance rénale légère","D. L'allergie au latex uniquement"],correct:1,
+expl:"La succinylcholine est contre-indiquée en cas d'hyperkaliémie préexistante ou à risque de l'être : brûlures étendues (à partir de 48 à 72 heures après la brûlure, jusqu'à 2 ans), paraplégies et tétraplégies chroniques (prolifération des récepteurs nicotiniques extrajunctionaux), écrasements musculaires importants, myopathies (risque de rhabdomyolyse et d'hyperkaliémie fatale), déficit en pseudo-cholinestérases, hypertension intracrânienne et hypertension intra-oculaire."},
+
+{id:"ph_mc23",mat:"pharmacologie",theme:"Morphiniques",niveau:"Facile",
+q:"Les effets indésirables classiques des opioïdes sont :",
+opts:["A. Tachycardie, hypertension artérielle et bronchodilatation","B. Dépression respiratoire, constipation, nausées-vomissements, rétention urinaire et prurit","C. Diarrhée, tachycardie et anxiété","D. Hypertension intracrânienne et bradycardie isolée"],correct:1,
+expl:"Les effets indésirables classiques des opioïdes à connaître : dépression respiratoire (effet le plus dangereux, réversible par naloxone), constipation (jamais de tolérance, traitement systématique), nausées et vomissements postopératoires, rétention urinaire, prurit (surtout par voie intrathécale ou péridurale), sédation. Ces effets conditionnent la surveillance postopératoire et justifient l'analgésie multimodale (épargne morphinique)."},
+
+{id:"ph_mc24",mat:"pharmacologie",theme:"Vasopresseurs",niveau:"Expert",
+q:"La milrinone agit en :",
+opts:["A. Stimulant les récepteurs bêta-1 adrénergiques","B. Inhibant les phosphodiestérases de type III, augmentant l'adénosine monophosphate cyclique, avec effet inotrope positif et vasodilatateur (inodilatatoire)","C. Inhibant les canaux sodiques","D. Stimulant les récepteurs à l'angiotensine II"],correct:1,
+expl:"La milrinone inhibe la phosphodiestérase de type III, enzyme qui dégrade l'adénosine monophosphate cyclique. L'augmentation d'adénosine monophosphate cyclique entraîne un effet inotrope positif et une vasodilatation artérielle et veineuse (d'où le terme d'inodilatatoire). Elle est utilisée dans le choc cardiogénique, notamment chez les patients bêta-bloqués qui ne répondent pas à la dobutamine, car son mécanisme est indépendant des récepteurs bêta."},
+
+{id:"ph_mc25",mat:"pharmacologie",theme:"Agents intraveineux",niveau:"Intermédiaire",
+q:"Le midazolam (Hypnovel) en prémédication est utilisé principalement pour :",
+opts:["A. L'analgésie peropératoire exclusive","B. L'anxiolyse, la sédation procédurale et l'amnésie antérograde","C. L'induction anesthésique de première intention","D. Le traitement des épisodes hypertensifs"],correct:1,
+expl:"Le midazolam est une benzodiazépine hydrosoluble agissant sur les récepteurs GABA-A. Il est utilisé en prémédication pour l'anxiolyse (0,03 à 0,05 mg/kg par voie orale ou intraveineuse), en sédation procédurale et comme adjuvant de l'induction anesthésique. Sa propriété amnésiante antérograde est précieuse. L'antidote est le flumazénil (Anexate). Attention à la dépression respiratoire potentialisée par les opioïdes, et à l'allongement de l'effet chez le sujet âgé."},
+
+// ── ANESTHÉSIE RÉANIMATION (20 Q) ──────────────────────────────
+
+{id:"ar_mc01",mat:"anesthesie",theme:"Monitorage",niveau:"Intermédiaire",
+q:"La pression artérielle pulmonaire d'occlusion (PAPO) normale est :",
+opts:["A. 0 à 3 mmHg","B. 6 à 12 mmHg","C. 15 à 25 mmHg","D. 25 à 35 mmHg"],correct:1,
+expl:"La pression artérielle pulmonaire d'occlusion (mesurée par le cathéter de Swan-Ganz en position bloquée) est normalement de 6 à 12 mmHg et reflète la pression de remplissage du ventricule gauche. Une valeur supérieure à 18 mmHg indique une surcharge du ventricule gauche et correspond au seuil d'apparition de l'œdème pulmonaire cardiogénique. Elle est inférieure à la pression artérielle pulmonaire systolique (15 à 30 mmHg) et diastolique (5 à 15 mmHg)."},
+
+{id:"ar_mc02",mat:"anesthesie",theme:"Choc",niveau:"Expert",
+q:"Le bundle de la première heure du Surviving Sepsis Campaign dans le choc septique comprend :",
+opts:["A. Uniquement des antibiotiques à large spectre","B. Hémocultures puis antibiotiques dans l'heure, remplissage vasculaire 30 mL/kg, mesure du lactate, noradrénaline si pression artérielle moyenne inférieure à 65 mmHg","C. Intubation systématique et ventilation mécanique","D. Corticothérapie en première ligne"],correct:1,
+expl:"Le bundle de la première heure du Surviving Sepsis Campaign (2018) comprend : mesure du lactate, hémocultures avant antibiotiques, antibiotiques à large spectre dans l'heure, remplissage vasculaire par cristalloïdes 30 mL/kg si hypotension ou lactate supérieur à 4 mmol/L, noradrénaline si la pression artérielle moyenne reste inférieure à 65 mmHg malgré le remplissage. La corticothérapie (hydrocortisone 200 mg/jour) est réservée au choc réfractaire nécessitant des doses élevées de vasopresseurs."},
+
+{id:"ar_mc03",mat:"anesthesie",theme:"Anesthésie locorégionale",niveau:"Intermédiaire",
+q:"La dose test péridurale (3 mL de lidocaïne à 2% adrénalinée) permet de détecter :",
+opts:["A. Une allergie à l'anesthésique local","B. Une injection intrathécale accidentelle (bloc rachidien rapide) ou intravasculaire accidentelle (tachycardie par l'adrénaline)","C. Un déficit neurologique préexistant","D. La bonne position du cathéter par imagerie"],correct:1,
+expl:"La dose test péridurale (3 mL de lidocaïne à 2% adrénalinée à 1/200 000, soit 60 mg de lidocaïne et 15 microgrammes d'adrénaline) permet de détecter deux complications graves : l'injection intrathécale accidentelle (bloc rachidien dense bilatéral en 3 à 5 minutes) et l'injection intravasculaire accidentelle (tachycardie supérieure à 20 battements par minute en 60 secondes signant le passage sanguin). Elle est systématique avant toute injection dans le cathéter péridural."},
+
+{id:"ar_mc04",mat:"anesthesie",theme:"Postopératoire",niveau:"Intermédiaire",
+q:"L'échelle comportementale de douleur (BPS) est utilisée chez les patients :",
+opts:["A. Conscients et coopérants en salle de réveil","B. Sédatés ou non communicants en réanimation, évaluant l'expression faciale, les mouvements des membres supérieurs et l'adaptation à la ventilation","C. Pédiatriques uniquement","D. Présentant des douleurs chroniques"],correct:1,
+expl:"L'échelle BPS (Behavioral Pain Scale) est validée pour les patients de réanimation sédatés ou non communicants. Elle évalue : l'expression faciale (détendue à grimaçante, cotée 1 à 4), les mouvements des membres supérieurs (absence à contracture, cotés 1 à 4), et l'adaptation à la ventilation mécanique (tolère à ventilation impossible, cotée 1 à 4). Score de 3 (minimum) à 12 (maximum), traitement analgésique recommandé si score supérieur à 6."},
+
+{id:"ar_mc05",mat:"anesthesie",theme:"Ventilation mécanique",niveau:"Expert",
+q:"La pression motrice (driving pressure) en ventilation mécanique est définie par :",
+opts:["A. La pression de crête inspiratoire","B. La différence entre pression de plateau et pression positive en fin d'expiration, reflet de la compliance du système respiratoire","C. La pression positive en fin d'expiration seule","D. La différence entre pression artérielle systolique et pression artérielle moyenne"],correct:1,
+expl:"La pression motrice = Pression de plateau − Pression positive en fin d'expiration = Volume courant ÷ Compliance du système respiratoire. Elle représente la contrainte mécanique exercée sur le parenchyme pulmonaire par chaque insufflation. Des études récentes ont montré qu'une pression motrice inférieure à 15 cmH2O est associée à une meilleure survie dans le syndrome de détresse respiratoire aiguë, même indépendamment du volume courant et de la pression positive en fin d'expiration pris séparément."},
+
+{id:"ar_mc06",mat:"anesthesie",theme:"Choc",niveau:"Intermédiaire",
+q:"La classification ATLS du choc hémorragique classe III correspond à une perte sanguine de :",
+opts:["A. Moins de 750 mL (moins de 15% de la volémie)","B. 750 à 1500 mL (15 à 30%)","C. 1500 à 2000 mL (30 à 40%)","D. Plus de 2000 mL (plus de 40%)"],correct:2,
+expl:"La classification ATLS : classe I (moins de 750 mL, moins de 15%) : pas de modification hémodynamique ; classe II (750 à 1500 mL, 15 à 30%) : tachycardie, pression artérielle maintenue ; classe III (1500 à 2000 mL, 30 à 40%) : tachycardie supérieure à 120, pression artérielle systolique diminuée, confusion mentale, oligurie ; classe IV (plus de 2000 mL, plus de 40%) : choc sévère menaçant le pronostic vital immédiatement. C'est à partir de la classe III que la transfusion de produits sanguins labiles est nécessaire en urgence."},
+
+{id:"ar_mc07",mat:"anesthesie",theme:"Monitorage",niveau:"Facile",
+q:"Le score d'Aldrete modifié (critères de sortie de salle de réveil) évalue :",
+opts:["A. Uniquement la tension artérielle et la saturation","B. L'activité motrice, la respiration, la circulation, la conscience et la saturation en oxygène (score sur 10, sortie si supérieur à 9)","C. La douleur et la nausée uniquement","D. Uniquement l'état de conscience"],correct:1,
+expl:"Le score d'Aldrete modifié (sur 10 points, sortie si supérieur ou égal à 9) évalue : l'activité motrice (mobilité des 4 membres = 2, 2 membres = 1, immobile = 0), la respiration (normale = 2, dyspnée = 1, apnée = 0), la circulation (pression artérielle à ± 20% des valeurs préopératoires = 2), la conscience (éveillé = 2, appel = 1, non réveillable = 0), la saturation en oxygène (supérieure à 92% en air ambiant = 2, nécessite oxygène = 1, inférieure à 90% = 0)."},
+
+{id:"ar_mc08",mat:"anesthesie",theme:"Anesthésie locorégionale",niveau:"Expert",
+q:"Le bloc du plan transverse de l'abdomen (bloc TAP) anesthésie :",
+opts:["A. La paroi abdominale antérieure de T10 à L1, sans effet sur la douleur viscérale","B. L'ensemble de la cavité abdominale incluant les viscères","C. Uniquement la peau sans effets musculaires","D. Le nerf vague et les plexus coeliaques"],correct:0,
+expl:"Le bloc TAP infiltre le plan aponévrotique entre le muscle transverse et le muscle oblique interne de l'abdomen, là où cheminent les nerfs thoraco-abdominaux (T10-L1). Il procure une analgésie pariétale (cutanée, sous-cutanée et musculaire) sans effet sur la douleur viscérale. Il est complémentaire de l'analgésie multimodale pour la chirurgie abdominale, réduisant la consommation d'opioïdes de 30 à 50%."},
+
+{id:"ar_mc09",mat:"anesthesie",theme:"Monitorage",niveau:"Intermédiaire",
+q:"Le score de Bromage évalue :",
+opts:["A. La profondeur de l'anesthésie générale","B. Le bloc moteur des membres inférieurs lors d'une anesthésie périmédullaire","C. La curarisation résiduelle","D. La sédation en réanimation"],correct:1,
+expl:"Le score de Bromage évalue le bloc moteur des membres inférieurs lors d'une rachianesthésie ou d'une péridurale : grade 0 (aucun bloc, flexion complète), grade 1 (incapacité à lever la jambe tendue), grade 2 (incapacité à fléchir les genoux mais flexion des chevilles possible), grade 3 (bloc moteur complet). Le retour au grade 0 conditionne le lever du patient et la sortie de surveillance après une rachianesthésie."},
+
+{id:"ar_mc10",mat:"anesthesie",theme:"Choc",niveau:"Expert",
+q:"La triade létale de Trunkey dans le choc hémorragique massif associe :",
+opts:["A. Anémie, hypocalcémie et hypernatrémie","B. Acidose, hypothermie et coagulopathie de dilution et de consommation","C. Hyperkaliémie, alcalose et thrombose","D. Hyponatrémie, hypoprotidémie et thrombocytose"],correct:1,
+expl:"La triade létale de Trunkey dans le choc hémorragique massif associe : acidose métabolique (accumulation de lactate par hypoperfusion), hypothermie (perte de chaleur, apports de solutés froids, exposition du patient) et coagulopathie (dilution des facteurs de coagulation par les cristalloïdes, consommation dans la plaie, inhibition enzymatique par l'acidose et le froid). Ces trois facteurs se renforcent mutuellement. La stratégie damage control resuscitation vise à briser ce cercle vicieux dès la prise en charge initiale."},
+
+{id:"ar_mc11",mat:"anesthesie",theme:"Postopératoire",niveau:"Intermédiaire",
+q:"Le protocole ERAS (récupération améliorée après chirurgie) préconise en préopératoire :",
+opts:["A. Un jeûne strict de 12 heures solides et 6 heures liquides","B. Une boisson glucosée jusqu'à 2 heures avant l'induction, une information détaillée, pas de préparation colique systématique","C. Une prémédication systématique par benzodiazépines","D. Un lavement systématique la veille de la chirurgie"],correct:1,
+expl:"Le protocole ERAS préconise en préopératoire : information et éducation du patient, pas de préparation colique systématique, pas de benzodiazépines en prémédication (favorisent la confusion postopératoire chez le sujet âgé), boisson glucosée (400 mL à 12,5% de maltodextrines) jusqu'à 2 heures avant l'induction (réduit la résistance à l'insuline et améliore le confort), jeûne solides limité à 6 heures. Ces mesures réduisent le stress chirurgical et accélèrent la récupération fonctionnelle."},
+
+{id:"ar_mc12",mat:"anesthesie",theme:"Monitorage",niveau:"Expert",
+q:"Le monitorage de la profondeur de l'anesthésie par index bispectral est particulièrement recommandé lors de :",
+opts:["A. L'anesthésie locorégionale seule","B. L'anesthésie balancée avec curares, la chirurgie cardiaque et chez les patients à risque de mémorisation peropératoire","C. La sédation légère en endoscopie","D. La rachianesthésie sans sédation"],correct:1,
+expl:"L'index bispectral est particulièrement recommandé (recommandations de la Société française d'anesthésie et de réanimation) lorsque le risque de mémorisation peropératoire est élevé : patient curarisé (ne peut pas bouger pour signaler sa conscience), chirurgie cardiaque sous circulation extracorporelle (concentrations d'halogénés difficiles à prédire), obstétrique (agents limités pour préserver le tonus utérin), et chez le sujet âgé (métabolisme ralenti, risque de surdosage ou de sous-dosage)."},
+
+{id:"ar_mc13",mat:"anesthesie",theme:"Ventilation mécanique",niveau:"Intermédiaire",
+q:"La pression motrice cible dans la ventilation protectrice du syndrome de détresse respiratoire aiguë est inférieure à :",
+opts:["A. 5 cmH2O","B. 15 cmH2O","C. 25 cmH2O","D. 35 cmH2O"],correct:1,
+expl:"Des études récentes (notamment Amato, 2015) ont montré qu'une pression motrice inférieure à 15 cmH2O est associée à une meilleure survie dans le syndrome de détresse respiratoire aiguë. La pression motrice = Pression de plateau − Pression positive en fin d'expiration = Volume courant ÷ Compliance du système respiratoire. Elle intègre les effets du volume courant et de la pression positive en fin d'expiration, et reflète la contrainte réelle exercée sur le parenchyme pulmonaire à chaque cycle."},
+
+{id:"ar_mc14",mat:"anesthesie",theme:"Choc",niveau:"Facile",
+q:"La clearance du lactate satisfaisante en 2 heures de réanimation d'un choc est une diminution d'au moins :",
+opts:["A. 5%","B. 10%","C. 50%","D. Normalisation complète obligatoire"],correct:1,
+expl:"Une clearance du lactate d'au moins 10% en 2 heures de réanimation est considérée comme satisfaisante et est associée à un meilleur pronostic dans le choc septique. Elle traduit une amélioration de la perfusion tissulaire sous traitement (remplissage vasculaire, vasopresseurs, correction de l'anémie). Une clearance inférieure à 10% malgré une réanimation bien conduite doit faire chercher un foyer infectieux non contrôlé, une ischémie mésentérique ou une défaillance hépatique."},
+
+{id:"ar_mc15",mat:"anesthesie",theme:"Anesthésie locorégionale",niveau:"Expert",
+q:"La contre-indication absolue aux blocs centraux (rachianesthésie, péridurale) est :",
+opts:["A. L'hypertension artérielle","B. Le refus du patient, les troubles graves de la coagulation non corrigés, l'infection au site de ponction et l'hypertension intracrânienne sévère","C. La grossesse","D. L'obésité morbide"],correct:1,
+expl:"Les contre-indications absolues aux blocs centraux sont : le refus éclairé du patient (droit absolu), les troubles graves de la coagulation non corrigés (risque d'hématome compressif médullaire), l'infection cutanée ou sous-cutanée au site de ponction (risque de méningite ou d'abcès épidural), et l'hypertension intracrânienne sévère (risque d'engagement cérébral lors de la ponction). La grossesse, l'hypertension artérielle et l'obésité nécessitent des adaptations techniques mais ne sont pas des contre-indications."},
+
+{id:"ar_mc16",mat:"anesthesie",theme:"Postopératoire",niveau:"Intermédiaire",
+q:"Le délirium postopératoire est favorisé par :",
+opts:["A. L'utilisation de l'anesthésie locorégionale","B. L'âge avancé, la démence préexistante, les médicaments anticholinergiques, l'hypoxémie, la douleur mal traitée et l'immobilisation","C. Une analgésie postopératoire efficace","D. La chirurgie ambulatoire courte chez l'adulte jeune"],correct:1,
+expl:"Le délirium postopératoire est défini par une perturbation de la conscience avec troubles de l'attention, survenant de façon aiguë et fluctuante. Facteurs de risque : âge supérieur à 70 ans, démence préexistante, médicaments à effet anticholinergique (atropine, certains antihistaminiques), benzodiazépines, opioïdes à forte dose, hypoxémie, douleur non contrôlée, immobilisation, privation sensorielle. Prévention : mobilisation précoce, maintien du rythme veille-sommeil, correction sensorielle (lunettes, prothèses auditives)."},
+
+{id:"ar_mc17",mat:"anesthesie",theme:"Postopératoire",niveau:"Facile",
+q:"Les nausées et vomissements postopératoires sont prédits par le score d'Apfel (4 facteurs de risque). Lequel de ces items N'est PAS un facteur de risque ?",
+opts:["A. Le sexe féminin","B. Le statut de non-fumeur","C. L'âge supérieur à 50 ans","D. Les antécédents de cinétose ou de nausées-vomissements postopératoires"],correct:2,
+expl:"Le score d'Apfel comprend 4 facteurs de risque de nausées et vomissements postopératoires : sexe féminin, statut de non-fumeur, antécédents de cinétose ou de nausées-vomissements postopératoires, et utilisation de morphiniques en postopératoire. L'âge n'est PAS un facteur de risque dans ce score. Avec 3 ou 4 facteurs présents, le risque est supérieur à 60% et une prophylaxie combinée (ondansétron + dexaméthasone) est recommandée. C'est un piège classique du concours IADE."},
+
+{id:"ar_mc18",mat:"anesthesie",theme:"Choc",niveau:"Expert",
+q:"Le score SOFA permet de définir le sepsis (Sepsis-3). Une variation aiguë supérieure ou égale à :",
+opts:["A. 1 point définit le sepsis","B. 2 points définit la dysfonction d'organe liée au sepsis","C. 5 points définit le sepsis sévère","D. 10 points définit le choc septique"],correct:1,
+expl:"Selon Sepsis-3 (2016), le sepsis est défini par une dysfonction d'organe menaçant le pronostic vital, identifiée par une variation aiguë du score SOFA supérieure ou égale à 2 points par rapport au niveau de base. Le score SOFA évalue 6 organes (respiratoire, coagulation, foie, cardiovasculaire, neurologique, rénal) sur 0 à 4 chacun. Le quick-SOFA simplifié (fréquence respiratoire supérieure ou égale à 22, état mental altéré, pression artérielle systolique inférieure ou égale à 100 mmHg) permet un dépistage rapide hors réanimation."},
+
+{id:"ar_mc19",mat:"anesthesie",theme:"Monitorage",niveau:"Intermédiaire",
+q:"La neurostimulation du nerf cubital (ulnaire) pour la surveillance du bloc neuromusculaire est préférée car :",
+opts:["A. C'est le nerf le plus épais","B. Il est superficiel au poignet, facilement accessible, et la réponse (adduction du pouce) est facilement observable et mesurable","C. Il innerve directement le diaphragme","D. Sa stimulation ne provoque aucune douleur"],correct:1,
+expl:"Le nerf cubital (ulnaire) est préféré pour la neurostimulation car il est superficiel et facilement accessible au niveau du sillon ulnaire du poignet ou du coude. La réponse musculaire (adduction du pouce par le court fléchisseur ulnaire) est facilement observable visuellement ou mesurable par accélérométrie. La curamétrie quantitative par accélérométrie au niveau du nerf cubital est la méthode recommandée pour confirmer le rapport Train-of-four supérieur à 0,9 avant l'extubation."},
+
+{id:"ar_mc20",mat:"anesthesie",theme:"Anesthésie locorégionale",niveau:"Intermédiaire",
+q:"La toxicité systémique des anesthésiques locaux en cas d'injection intraveineuse accidentelle se manifeste par :",
+opts:["A. Une vasodilatation et bradycardie isolées","B. Une phase excitatrice centrale (agitation, convulsions) puis dépressive, et une toxicité cardiovasculaire (arythmies, arrêt cardiaque). Antidote : émulsion lipidique à 20%","C. Uniquement des convulsions sans effet cardiovasculaire","D. Uniquement une toxicité cardiovasculaire sans signe neurologique"],correct:1,
+expl:"La toxicité systémique des anesthésiques locaux comprend : une phase excitatrice centrale (goût métallique, acouphènes, agitation, convulsions) puis dépressive (coma, apnée), et une toxicité cardiovasculaire (allongement du QRS, arythmies ventriculaires, collapsus). La bupivacaïne est plus cardiotoxique que la ropivacaïne. Traitement : arrêt de l'injection, oxygénation, traitement des convulsions (benzodiazépines), et émulsion lipidique à 20% (Intralipid) comme antidote spécifique : 1,5 mL/kg en bolus puis perfusion continue."},
+
+
+
+];
+
+
+// ── STORAGE ──────────────────────────────────────────────────────
+function loadS(){try{return JSON.parse(localStorage.getItem('iade_s1')||'{}')}catch{return{}}}
+function saveS(d){try{localStorage.setItem('iade_s1',JSON.stringify(d))}catch{}}
+function recordAnswer(qid,correct){
+  const s=loadS();
+  if(!s.ans)s.ans={};
+  if(!s.ans[qid])s.ans[qid]={a:0,c:0};
+  s.ans[qid].a++;
+  if(correct)s.ans[qid].c++;
+  if(!s.days)s.days={};
+  const today=new Date().toISOString().slice(0,10);
+  if(!s.days[today])s.days[today]=0;
+  s.days[today]++;
+  if(!s.hist)s.hist=[];
+  const q=QUESTIONS.find(x=>x.id===qid);
+  s.hist.push({ts:Date.now(),qid,correct,mat:q?q.mat:''});
+  if(s.hist.length>600)s.hist=s.hist.slice(-600);
+  saveS(s);
+}
+
+// ── NAVIGATION ───────────────────────────────────────────────────
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const nb=document.getElementById('nav-'+name);
+  if(nb)nb.classList.add('active');
+  if(name==='home')renderHome();
+  if(name==='stats')renderStats();
+  updateHeader(name);
+}
+function updateHeader(name){
+  const titles={home:'Préparation',stats:'Tableau de bord',quiz:'Session en cours'};
+  document.getElementById('htitle').textContent=titles[name]||'IADE Prep';
+  const s=loadS();const h=s.hist||[];
+  if(h.length>0){
+    const pct=Math.round(h.filter(x=>x.correct).length/h.length*100);
+    document.getElementById('gpct').textContent=pct+'%';
+    document.getElementById('gcnt').textContent=h.length+' questions';
+    document.getElementById('hscore').style.display='';
+  }
+}
+function backHome(){showScreen('home');}
+
+// ── HOME ─────────────────────────────────────────────────────────
+const MATS=[
+  {id:'anatomie',label:'Anatomie & Physiologie',icon:'🫀',color:'var(--anat)',themes:['Cardiovasculaire','Respiratoire','Neurologie','Rénal','Hématologie','Équilibre acido-basique']},
+  {id:'pharmacologie',label:'Pharmacologie',icon:'💊',color:'var(--pharm)',themes:['Agents intraveineux','Morphiniques','Curares','Halogénés','Vasopresseurs']},
+  {id:'anesthesie',label:'Anesthésie & Réanimation',icon:'🫁',color:'var(--anest)',themes:['Ventilation mécanique','Monitorage','Anesthésie locorégionale','Choc','Postopératoire']},
+];
+
+function calcStreak(days){
+  const today=new Date();let s=0;
+  for(let i=0;i<365;i++){
+    const d=new Date(today);d.setDate(d.getDate()-i);
+    const k=d.toISOString().slice(0,10);
+    if(days[k])s++;else if(i>0)break;
+  }
+  return s;
+}
+
+function renderHome(){
+  const s=loadS();const h=s.hist||[];
+  const streak=calcStreak(s.days||{});
+  const totalDays=Object.keys(s.days||{}).length;
+  const nc={Facile:'var(--green2)',Intermédiaire:'var(--gold)',Expert:'var(--red)'};
+
+  const strip=h.length>0?`
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px">
+      <div class="stat-card"><div class="stat-val" style="color:var(--red)">${h.length}</div><div class="stat-label">Questions</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--gold)">${streak}</div><div class="stat-label">Streak 🔥</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--green2)">${totalDays}</div><div class="stat-label">Jours actifs</div></div>
+    </div>`:'';
+
+  const matHtml=MATS.map(m=>{
+    const mh=h.filter(x=>x.mat===m.id);
+    const pct=mh.length?Math.round(mh.filter(x=>x.correct).length/mh.length*100):null;
+    const qTotal=QUESTIONS.filter(q=>q.mat===m.id).length;
+    const themeButtons=m.themes.map(t=>{
+      const tc=QUESTIONS.filter(q=>q.mat===m.id&&q.theme===t).length;
+      if(!tc)return'';
+      return`<button class="mode-btn" onclick="startTheme('${m.id}','${t}')" style="border-color:${m.color}25" onmouseenter="this.style.borderColor='${m.color}'" onmouseleave="this.style.borderColor='${m.color}25'">
+        <span class="mi">📚</span><span class="ml" style="font-size:11px">${t}</span><span class="mc">${tc} Q</span>
+      </button>`;
+    }).join('');
+    return`<div class="mat-card" style="border-color:${m.color}30" onmouseenter="this.style.borderColor='${m.color}'" onmouseleave="this.style.borderColor='${m.color}30'">
+      <div class="mat-card-top">
+        <div class="mat-card-label"><span class="icon">${m.icon}</span><h3>${m.label}</h3></div>
+        ${pct!==null?`<span class="mat-card-pct" style="color:${m.color}">${pct}%</span>`:''}
+      </div>
+      ${mh.length>0?`<div class="bar-wrap" style="height:4px;margin-bottom:8px"><div class="bar-fill" style="width:${pct}%;background:${m.color}"></div></div><div style="font-size:11px;color:var(--text3);margin-bottom:12px">${mh.length} réponses · ${mh.filter(x=>x.correct).length} correctes</div>`:`<div style="font-size:11px;color:var(--text3);margin-bottom:12px">${qTotal} questions disponibles</div>`}
+      <div class="mat-card-modes">
+        <button class="mode-btn" onclick="startMat('${m.id}')" style="border-color:${m.color}25" onmouseenter="this.style.borderColor='${m.color}'" onmouseleave="this.style.borderColor='${m.color}25'">
+          <span class="mi">🎲</span><span class="ml">Aléatoire</span><span class="mc">${qTotal} Q</span>
+        </button>
+        <button class="mode-btn" onclick="startErrors('${m.id}')" style="border-color:#c8a84025" onmouseenter="this.style.borderColor='#c8a840'" onmouseleave="this.style.borderColor='#c8a84025'">
+          <span class="mi">🔁</span><span class="ml">Mes erreurs</span><span class="mc">Révision</span>
+        </button>
+        <button class="mode-btn" onclick="startExam('${m.id}')" style="border-color:#6a4fa025" onmouseenter="this.style.borderColor='#6a4fa0'" onmouseleave="this.style.borderColor='#6a4fa025'">
+          <span class="mi">🎓</span><span class="ml">Examen</span><span class="mc">20 Q</span>
+        </button>
+        ${themeButtons}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('home-content').innerHTML=strip+matHtml+`
+    <div style="margin-top:12px">
+      <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="startAll()">🔀 Toutes matières — tirage aléatoire</button>
+    </div>`;
+}
+
+// ── QUIZ ─────────────────────────────────────────────────────────
+let QS={q:[],idx:0,correct:0,mode:''};
+let selOpt=null;
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function startMat(mat){launch(shuffle(QUESTIONS.filter(q=>q.mat===mat)).slice(0,20),'mat-'+mat);}
+function startAll(){launch(shuffle(QUESTIONS).slice(0,20),'all');}
+function startTheme(mat,theme){launch(shuffle(QUESTIONS.filter(q=>q.mat===mat&&q.theme===theme)),'theme');}
+function startExam(mat){launch(shuffle(QUESTIONS.filter(q=>q.mat===mat)).slice(0,20),'exam');}
+function startErrors(mat){
+  const s=loadS();
+  const bad=Object.entries(s.ans||{}).filter(([id,v])=>v.a>=2&&v.c/v.a<0.6).map(([id])=>id);
+  const pool=QUESTIONS.filter(q=>q.mat===mat&&bad.includes(q.id));
+  if(!pool.length){alert("Pas encore assez d'erreurs. Continue \u00e0 t'entra\u00eener !");return;}
+  launch(shuffle(pool),'errors');
+}
+function launch(pool,mode){
+  QS={q:pool,idx:0,correct:0,mode};
+  selOpt=null;
+  showScreen('quiz');
+  renderQ();
+}
+function renderQ(){
+  if(QS.idx>=QS.q.length){renderResult();return;}
+  const q=QS.q[QS.idx];
+  selOpt=null;
+  const dots=QS.q.map((_,i)=>{
+    const bg=i<QS.idx?'var(--green)':i===QS.idx?'var(--red)':'var(--bg3)';
+    return`<div class="qpd" style="background:${bg}"></div>`;
+  }).join('');
+  document.getElementById('qprogress').innerHTML=dots;
+  const nc={Facile:'var(--green2)',Intermédiaire:'var(--gold)',Expert:'var(--red)'};
+  document.getElementById('qbadge').innerHTML=`
+    <span class="badge" style="color:${nc[q.niveau]||'var(--text2)'};border-color:${nc[q.niveau]||'var(--border2)'}40">${q.niveau}</span>
+    <span class="badge" style="color:var(--text3);border-color:var(--border);margin-left:6px">${q.theme}</span>`;
+  document.getElementById('qcounter').textContent=(QS.idx+1)+' / '+QS.q.length;
+  const opts=q.opts.map((o,i)=>`<button class="option-btn" id="opt-${i}" onclick="pick(${i})">${o}</button>`).join('');
+  document.getElementById('qcard').innerHTML=`<p class="question-text">${q.q}</p><div class="options">${opts}</div><div id="corr-zone"></div>`;
+  document.getElementById('qcard').className='question-card fade-in';
+  document.getElementById('qactions').innerHTML=`<button class="btn btn-primary" id="btn-val" onclick="validate()" disabled>Valider</button>`;
+}
+function pick(idx){
+  selOpt=idx;
+  document.querySelectorAll('.option-btn').forEach((b,i)=>b.classList.toggle('selected',i===idx));
+  document.getElementById('btn-val').disabled=false;
+}
+function validate(){
+  if(selOpt===null)return;
+  const q=QS.q[QS.idx];
+  const ok=selOpt===q.correct;
+  if(ok)QS.correct++;
+  recordAnswer(q.id,ok);
+  document.querySelectorAll('.option-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.correct)b.classList.add('correct');
+    else if(i===selOpt&&!ok)b.classList.add('wrong');
+  });
+  document.getElementById('corr-zone').innerHTML=`
+    <div class="correction ${ok?'cbg':'wbg'}" style="margin-top:20px">
+      <div class="corr-title" style="color:${ok?'var(--green2)':'#ff7070'}">${ok?'✅ Bonne réponse !':'❌ Réponse incorrecte'}</div>
+      <div class="corr-text">${q.expl}</div>
+    </div>`;
+  selOpt=null;
+  document.getElementById('qactions').innerHTML=`
+    <button class="btn btn-primary" onclick="nextQ()">${QS.idx+1<QS.q.length?'Question suivante →':'Voir les résultats →'}</button>`;
+}
+function nextQ(){QS.idx++;renderQ();}
+function renderResult(){
+  const pct=Math.round(QS.correct/QS.q.length*100);
+  const m=pct>=80?{t:'Excellent !',c:'var(--green2)'}:pct>=60?{t:'Bien',c:'var(--gold)'}:pct>=40?{t:'Passable',c:'#ffa040'}:{t:'À retravailler',c:'#ff7070'};
+  document.getElementById('qcard').innerHTML=`
+    <div style="text-align:center;padding:20px 0">
+      <div style="font-size:56px;font-family:'DM Mono',monospace;color:${m.c};line-height:1">${pct}%</div>
+      <div style="font-size:16px;color:${m.c};font-weight:700;margin:8px 0">${m.t}</div>
+      <div style="color:var(--text3);font-size:14px">${QS.correct} / ${QS.q.length} correctes</div>
+      <div style="max-width:280px;margin:16px auto"><div class="bar-wrap" style="height:8px"><div class="bar-fill" style="width:${pct}%;background:${m.c}"></div></div></div>
+    </div>`;
+  document.getElementById('qprogress').innerHTML='';
+  document.getElementById('qbadge').innerHTML='';
+  document.getElementById('qcounter').textContent='';
+  document.getElementById('qactions').innerHTML=`
+    <button class="btn btn-primary" onclick="launch(QS.q,QS.mode)">Recommencer</button>
+    <button class="btn btn-outline" onclick="backHome()">Accueil</button>`;
+}
+
+// ── STATS ─────────────────────────────────────────────────────────
+function renderStats(){
+  const s=loadS();const h=s.hist||[];const days=s.days||{};const ans=s.ans||{};
+  if(!h.length){
+    document.getElementById('stats-content').innerHTML=`
+      <div style="text-align:center;padding:60px 20px;color:var(--text3)">
+        <div style="font-size:40px;margin-bottom:12px">📊</div>
+        <div>Commence à t'entraîner pour voir ta progression !</div>
+      </div>`;
+    return;
+  }
+  const totalQ=h.length,totalOk=h.filter(x=>x.correct).length,pct=Math.round(totalOk/totalQ*100);
+  const totalDays=Object.keys(days).length,streak=calcStreak(days);
+  const mc=pct>=80?'var(--green2)':pct>=60?'var(--gold)':pct>=40?'#ffa040':'#ff7070';
+
+  // Heatmap 60j
+  const hd=[];
+  for(let i=59;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);hd.push(days[d.toISOString().slice(0,10)]||0);}
+  const heat=hd.map(n=>`<div class="hd ${n===0?'':n<5?'d1':n<15?'d2':'d3'}" title="${n} questions"></div>`).join('');
+
+  // Par matière
+  const matRows=MATS.map(m=>{
+    const mh=h.filter(x=>x.mat===m.id);
+    if(!mh.length)return'';
+    const p=Math.round(mh.filter(x=>x.correct).length/mh.length*100);
+    const c=p>=70?'var(--green2)':p>=40?'var(--gold)':'#ff7070';
+    return`<div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+        <span style="font-size:13px;color:var(--text2)">${m.icon} ${m.label} <span style="color:var(--text3);font-size:11px">(${mh.length})</span></span>
+        <span style="font-family:'DM Mono',monospace;font-size:13px;color:${c}">${p}%</span>
+      </div>
+      <div class="bar-wrap" style="height:5px"><div class="bar-fill" style="width:${p}%;background:${c}"></div></div>
+    </div>`;
+  }).join('');
+
+  // Par thème
+  const themes=[...new Set(QUESTIONS.map(q=>q.theme))];
+  const themeRows=themes.map(t=>{
+    const th=h.filter(x=>{const q=QUESTIONS.find(qq=>qq.id===x.qid);return q&&q.theme===t;});
+    if(!th.length)return'';
+    const p=Math.round(th.filter(x=>x.correct).length/th.length*100);
+    const c=p>=70?'var(--green2)':p>=40?'var(--gold)':'#ff7070';
+    return`<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:12px;color:var(--text3)">${t} (${th.length})</span>
+        <span style="font-family:'DM Mono',monospace;font-size:12px;color:${c}">${p}%</span>
+      </div>
+      <div class="bar-wrap" style="height:4px"><div class="bar-fill" style="width:${p}%;background:${c}"></div></div>
+    </div>`;
+  }).join('');
+
+  // Questions difficiles
+  const hard=Object.entries(ans).filter(([id,v])=>v.a>=2).sort((a,b)=>(a[1].c/a[1].a)-(b[1].c/b[1].a)).slice(0,5).map(([id,v])=>{
+    const q=QUESTIONS.find(q=>q.id===id);
+    if(!q)return'';
+    return`<div style="padding:9px 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:13px;color:var(--text2);margin-bottom:3px;line-height:1.4">${q.q.slice(0,80)}…</div>
+      <div style="font-size:11px;color:var(--text3)">${q.theme} · <span style="color:#ff7070;font-family:'DM Mono',monospace">${Math.round(v.c/v.a*100)}% de réussite</span></div>
+    </div>`;
+  }).join('');
+
+  // Barres hebdo
+  const weeks=[];
+  for(let w=3;w>=0;w--){
+    let wOk=0,wT=0;
+    for(let d=0;d<7;d++){
+      const day=new Date();day.setDate(day.getDate()-w*7-d);
+      const k=day.toISOString().slice(0,10);
+      const dh=h.filter(x=>new Date(x.ts).toISOString().slice(0,10)===k);
+      wT+=dh.length;wOk+=dh.filter(x=>x.correct).length;
+    }
+    weeks.push({p:wT?Math.round(wOk/wT*100):0,t:wT});
+  }
+  const wBars=weeks.map((w,i)=>{
+    const hh=w.t?Math.max(8,Math.round(w.p*.7)):4;
+    const c=w.p>=70?'var(--green2)':w.p>=40?'var(--gold)':'var(--red)';
+    const lbl=['Sem. -3','Sem. -2','Sem. -1','Cette sem.'];
+    return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div style="font-size:11px;color:var(--text3)">${w.t?w.p+'%':'—'}</div>
+      <div style="width:100%;background:${c};border-radius:4px 4px 0 0;height:${hh}px;opacity:${.5+i*.17}"></div>
+      <div style="font-size:10px;color:var(--text3)">${lbl[i]}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('stats-content').innerHTML=`
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" style="color:${mc}">${pct}%</div><div class="stat-label">Score global</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--red)">${totalQ}</div><div class="stat-label">Questions</div></div>
+      <div class="stat-card"><div style="font-size:28px">${streak>0?'🔥':'💤'}</div><div class="stat-val" style="color:var(--gold)">${streak}</div><div class="stat-label">Jours consécutifs</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--blue)">${totalDays}</div><div class="stat-label">Jours actifs</div></div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:12px">Activité — 60 derniers jours</div>
+      <div class="heatmap">${heat}</div>
+      <div style="display:flex;gap:8px;align-items:center;font-size:11px;color:var(--text3)">
+        <div class="hd"></div>0 <div class="hd d1"></div>1–4 <div class="hd d2"></div>5–14 <div class="hd d3"></div>15+
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:14px">Progression hebdomadaire</div>
+      <div style="display:flex;gap:8px;align-items:flex-end;height:80px">${wBars}</div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:14px">Score par matière</div>
+      ${matRows||'<div style="color:var(--text3);font-size:13px">Aucune donnée</div>'}
+    </div>
+    <div class="card">
+      <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:14px">Score par thème</div>
+      ${themeRows||'<div style="color:var(--text3);font-size:13px">Aucune donnée</div>'}
+    </div>
+    ${hard?`<div class="card"><div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:12px">⚠️ Questions les plus difficiles</div>${hard}</div>`:''}
+    <div style="margin-top:16px;text-align:center">
+      <button class="btn btn-outline btn-sm" onclick="if(confirm('Effacer toutes les statistiques ?')){localStorage.removeItem('iade_s1');location.reload();}">Réinitialiser les statistiques</button>
+    </div>`;
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+renderHome();
+updateHeader('home');
+</script>
+</body>
+</html>
